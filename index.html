@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>がん薬物療法専門医試験 問題集</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background: linear-gradient(160deg, #f0f4f8 0%, #e2e8f0 100%);
+      min-height: 100vh; color: #1e293b; line-height: 1.7;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    header p { font-size: 0.875rem; color: #64748b; }
+    .hidden { display: none !important; }
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .category-card {
+      background: #fff; border-radius: 16px; padding: 24px 20px;
+      box-shadow: 0 4px 24px rgba(15,23,42,0.08); cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; text-align: center;
+    }
+    .category-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(15,23,42,0.12); border-color: var(--cat-color); }
+    .category-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .category-name { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .category-count { font-size: 0.8rem; color: #64748b; }
+    .progress-bar { background: #cbd5e1; border-radius: 999px; height: 8px; margin-bottom: 8px; overflow: hidden; }
+    .progress-fill { background: var(--cat-color, #2563eb); height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .progress-text { font-size: 0.8rem; color: #64748b; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-back { background: none; border: none; color: #64748b; font-size: 0.85rem; cursor: pointer; font-family: inherit; padding: 4px 0; text-decoration: underline; }
+    .btn-back:hover { color: #0f172a; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(15,23,42,0.08); padding: 28px 24px; }
+    .question-number {
+      display: inline-block; background: #eff6ff; color: var(--cat-color, #2563eb);
+      font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .question-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 24px; white-space: pre-wrap; }
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+      padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #fff;
+      cursor: pointer; font-size: 0.95rem; font-family: inherit; line-height: 1.6;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice:hover:not(:disabled) { border-color: #93c5fd; background: #f8fafc; }
+    .choice:disabled { cursor: default; }
+    .choice-label {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #f1f5f9;
+      color: #475569; font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .choice.correct { border-color: #22c55e; background: #f0fdf4; }
+    .choice.correct .choice-label { background: #22c55e; color: #fff; }
+    .choice.incorrect { border-color: #ef4444; background: #fef2f2; }
+    .choice.incorrect .choice-label { background: #ef4444; color: #fff; }
+    .result { margin-top: 20px; padding: 16px 18px; border-radius: 12px; font-weight: 700; font-size: 1rem; display: none; }
+    .result.show { display: block; }
+    .result.correct { background: #dcfce7; color: #166534; }
+    .result.incorrect { background: #fee2e2; color: #991b1b; }
+    .explanation { margin-top: 16px; padding: 18px; background: #f8fafc; border-left: 4px solid var(--cat-color, #2563eb); border-radius: 0 12px 12px 0; display: none; }
+    .explanation.show { display: block; }
+    .explanation h3 { font-size: 0.85rem; color: var(--cat-color, #2563eb); margin-bottom: 8px; }
+    .explanation p { font-size: 0.9rem; color: #334155; white-space: pre-wrap; }
+    .actions { margin-top: 24px; display: flex; justify-content: flex-end; }
+    .btn-next {
+      padding: 12px 28px; background: var(--cat-color, #2563eb); color: #fff; border: none;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; display: none;
+    }
+    .btn-next.show { display: inline-block; }
+    .btn-next:hover { filter: brightness(0.9); }
+    .finish-screen { text-align: center; padding: 32px 16px; display: none; }
+    .finish-screen.show { display: block; }
+    .finish-screen h2 { font-size: 1.4rem; margin-bottom: 12px; color: #0f172a; }
+    .finish-screen .score { font-size: 2.5rem; font-weight: 800; color: var(--cat-color, #2563eb); margin: 20px 0; }
+    .finish-screen p { color: #64748b; margin-bottom: 24px; }
+    .btn-restart, .btn-home {
+      padding: 12px 28px; background: var(--cat-color, #2563eb); color: #fff; border: none;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; margin: 0 6px;
+    }
+    .btn-home { background: #64748b; }
+    .btn-restart:hover, .btn-home:hover { filter: brightness(0.9); }
+    .btn-review {
+      padding: 12px 28px; background: #f59e0b; color: #fff; border: none;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; margin: 0 6px;
+    }
+    .btn-review:hover { filter: brightness(0.9); }
+    .btn-review:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .total-info { text-align: center; font-size: 0.85rem; color: #64748b; margin-top: 20px; }
+    .category-card { position: relative; }
+    .wrong-badge {
+      display: inline-block; margin-top: 10px; padding: 4px 10px;
+      background: #fef3c7; color: #b45309; font-size: 0.75rem; font-weight: 700;
+      border-radius: 999px; cursor: pointer; border: 1px solid #fcd34d;
+    }
+    .wrong-badge:hover { background: #fde68a; }
+    .review-header { margin-bottom: 20px; }
+    .review-header h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 8px; }
+    .review-header p { font-size: 0.875rem; color: #64748b; }
+    .review-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
+    }
+    .review-toolbar button {
+      padding: 8px 14px; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px;
+      font-size: 0.85rem; font-family: inherit; cursor: pointer; color: #475569;
+    }
+    .review-toolbar button:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .review-toolbar .btn-start-review {
+      margin-left: auto; background: #f59e0b; color: #fff; border-color: #f59e0b; font-weight: 600;
+    }
+    .review-toolbar .btn-start-review:hover { filter: brightness(0.95); }
+    .review-toolbar .btn-start-review:disabled { background: #cbd5e1; border-color: #cbd5e1; cursor: not-allowed; }
+    .review-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .review-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+      background: #fff; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .review-item:hover { border-color: #fcd34d; background: #fffbeb; }
+    .review-item.selected { border-color: #f59e0b; background: #fffbeb; }
+    .review-item input { margin-top: 4px; flex-shrink: 0; width: 18px; height: 18px; cursor: pointer; }
+    .review-item-num {
+      flex-shrink: 0; font-size: 0.75rem; font-weight: 700; color: #b45309;
+      background: #fef3c7; padding: 2px 8px; border-radius: 999px;
+    }
+    .review-item-text { font-size: 0.9rem; color: #334155; line-height: 1.5; }
+    .review-mode-label {
+      display: inline-block; background: #fef3c7; color: #b45309;
+      font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-left: 8px;
+    }
+    .finish-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>がん薬物療法専門医試験 問題集</h1>
+      <p id="headerSub">カテゴリを選択してください（各50問）</p>
+    </header>
+    <div id="categoryScreen">
+      <div class="category-grid" id="categoryGrid"></div>
+      <p class="total-info">全6カテゴリ × 50問 = 300問</p>
+    </div>
+    <div id="reviewScreen" class="hidden">
+      <div class="card">
+        <div class="review-header">
+          <h2 id="reviewTitle"></h2>
+          <p id="reviewSubtitle">復習する問題にチェックを入れてください</p>
+        </div>
+        <div class="review-toolbar">
+          <button type="button" id="btnSelectAll">全選択</button>
+          <button type="button" id="btnDeselectAll">全解除</button>
+          <button type="button" id="btnClearWrong">間違えた記録をクリア</button>
+          <button type="button" class="btn-start-review" id="btnStartReview" disabled>選択した問題を復習</button>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+        <div style="margin-top: 20px;">
+          <button class="btn-back" id="btnReviewBack">← 戻る</button>
+        </div>
+      </div>
+    </div>
+    <div id="quizScreen" class="hidden">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text">
+        <button class="btn-back" id="btnBack">← カテゴリ選択に戻る</button>
+        <span id="progressText"></span>
+      </div>
+      <div class="card">
+        <span class="question-number" id="questionNumber"></span>
+        <p class="question-text" id="questionText"></p>
+        <div class="choices" id="choices"></div>
+        <div class="result" id="result"></div>
+        <div class="explanation" id="explanation"><h3>解説</h3><p id="explanationText"></p></div>
+        <div class="actions"><button class="btn-next" id="btnNext">次の問題 →</button></div>
+      </div>
+    </div>
+    <div class="finish-screen" id="finishScreen">
+      <h2>お疲れさまでした！</h2>
+      <p id="finishCategory"></p>
+      <div class="score" id="finalScore"></div>
+      <div class="finish-actions">
+        <button class="btn-restart" id="btnRestart">もう一度</button>
+        <button class="btn-review" id="btnReviewWrong" disabled>間違えた問題を復習</button>
+        <button class="btn-home" id="btnHome">カテゴリ選択</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function q(text, choices, answer, explanation) {
+      return { text, choices, answer, explanation };
+    }
+    function build50(base, more, extras) {
+      return base.concat(more, extras).slice(0, 50);
+    }
+    const CATEGORIES = {
+      gastric: {
+        name: "胃癌", icon: "🫀", color: "#dc2626",
+        questions: build50([
+          q("62歳男性。進行・再発胃癌（HER2陽性、PD-L1 CPS=3、MSI-stable）。一次化学免疫療法の選択として最も適切なのはどれか。",
+            ["ペムブロリズマブ + トラスツズマブ + フッオロピリミジン + プラチナ", "ニボルマブ + SOX（トラスツズマブなし）", "SOX単独", "ペムブロリズマブ単独"],
+            0,
+            "【正解】KEYNOTE-811試験により、HER2陽性・PD-L1 CPS≧1の進行・再発胃癌ではペムブロリズマブ+トラスツズマブ+化学療法（フッオロピリミジン+プラチナ）が一次治療として確立した。\n\n【本症例】HER2陽性かつCPS=3（≧1）のため、811レジメンが最適。\n\n【誤答】ニボルマブ+SOXはCheckMate 649のHER2陽性例（CPS≧1）でも認められるが、本例ではHER2標的治療（トラスツズマブ）併用が優先。SOX単独は免疫・HER2標的の利益を逸失。ペムブロリズマブ単独はMSI-H/dMMRが主適応であり、MSSでは一次単独は推奨されない。"),
+          q("進行・再発胃癌（HER2陰性、PD-L1 CPS=7、MSI-stable）。CheckMate 649に基づくニボルマブ+化学療法の適応について正しいのはどれか。",
+            ["CPS≧5のためニボルマブ+化学療法が選択肢となる", "HER2陰性のためニボルマブは禁忌", "CPS≧1でなければ使用不可", "SOXとの併用は保険適用外"],
+            0,
+            "【正解】CheckMate 649試験では、HER2陰性（または不明）進行・再発胃癌でPD-L1 CPS≧5の場合、ニボルマブ+化学療法（5-FU+シスプラチンまたはカペシタビン+オキサリプラチン）が一次治療として認められた。本例CPS=7は適応内。\n\n【誤答】HER2陰性は649の主要対象。CPS≧1はHER2陽性例のカットオフ。SOX（S-1+オキサリプラチン）はカペシタビン+オキサリプラチンに相当する組み合わせとして適応に含まれる。"),
+          q("進行・再発胃癌。HER2 IHC 2+、FISH陽性。一次治療として不適切なのはどれか。",
+            ["SOX単独（トラスツズマブ非併用）", "SOX + トラスツズマブ", "カペシタビン + シスプラチン + トラスツズマブ", "5-FU + シスプラチン + トラスツズマブ"],
+            0,
+            "【正解】IHC 2+/FISH陽性はHER2陽性と判定され、ToGA試験に基づきトラスツズマブ併用が標準。SOX単独はHER2標的治療を欠くため不適切。\n\n【HER2判定】IHC 3+、またはIHC 2+かつFISH/HIC陽性でHER2陽性。IHC 0-1+は陰性。\n\n【誤答】B-DはいずれもHER2陽性胃癌の標準的トラスツズマブ併用レジメンである。"),
+          q("CLDN18.2陽性（≧75%）進行・再発胃癌（HER2陰性）。SPOTLIGHT/GLOW試験に基づく標準治療はどれか。",
+            ["ゾルベツキシマブ + SOX（またはCapeOX）", "ゾルベツキシマブ単独", "SOX + ラムシルマブ", "ペムブロリズマブ + SOX"],
+            0,
+            "【正解】SPOTLIGHT試験（SOX併用）・GLOW試験（CapeOX併用）により、CLDN18.2陽性（≧75%腫瘍細胞中間以上）進行・再発胃癌にゾルベツキシマブ+化学療法が認められた。\n\n【作用機序】ゾルベツキシマブはCLDN18.2標的キメラIgG1モノクローナル抗体。\n\n【誤答】単独は試験デザイン外。ラムシルマブ併用はCLDN18.2標的治療ではない。ペムブロリズマブ+SOXはMSI-HやHER2陽性+CPS≧1等の別適応。"),
+          q("HER2陽性進行・再発胃癌。トラスツズマブ+化学療法2レジメン後に増悪。次レジメンとして最も適切なのはどれか。",
+            ["トラスツズマブ デルクステカン（T-DXd）", "SOX単独", "ペムブロリズマブ単独", "ラムシルマブ単独"],
+            0,
+            "【正解】DESTINY-Gastric01/02試験により、HER2陽性でトラスツズマブ含むレジメン後の進行・再発胃癌にT-DXdが適応。02試験ではPFS/OSがラムシルマブ+パクリタキセルより優れ、現行の標準的选择肢の一つ。\n\n【誤答】SOX単独はHER2標的を欠く。ペムブロリズマブ単独はMSI-Hが主適応。ラムシルマブ単独は二次治療としてはパクリタキセル/ドセタキセル併用が標準（RAINBOW/REGARD）。"),
+          q("進行・再発胃癌。2レジメン以上の化学療法後に増悪。TAS-102とレゴラフェニブの使い分けで正しいのはどれか。",
+            ["いずれも3次以降の選択肢だが、TAGS/INTEGRATE試験でOS延長が示されている", "TAS-102は一次治療、レゴラフェニブは二次治療", "HER2陽性では両剤とも禁忌", "両剤の同時併用が推奨される"],
+            0,
+            "【正解】TAS-102（TAGS試験）・レゴラフェニブ（INTEGRATE-J試験）はいずれも2レジメン以上の化学療法後の進行・再発胃癌でOS延長を示した経口薬。順序に決定的優先度はなく、患者状態・副作用プロファイルで選択。\n\n【TAS-102】トリフルリジン+チピラシル。主な毒性：骨髄抑制。\n【レゴラフェニブ】多キナーゼ阻害薬。主な毒性：手足症候群、高血圧、疲労。"),
+          q("進行・再発胃癌（MSI-H/dMMR）。一次治療として最も推奨されるのはどれか。",
+            ["ペムブロリズマブ単独", "SOX + ニボルマブ", "SOX単独", "5-FU単独"],
+            0,
+            "【正解】KEYNOTE-062/061等の試験データに基づき、MSI-H/dMMR進行・再発胃癌ではペムブロリズマブ単独が高い奏効率を示し、一次治療の有力選択肢。KEYNOTE-061ではMSI-Hサブグループでペムブロリズマブがパクリタキセルより優越。\n\n【誤答】SOX+ニボルマブはMSS・CPS基準の適応。SOX/5-FU単独はMSI-H腫瘍では免疫療法より効果が劣る。"),
+          q("Stage II（pT2N0M0）胃癌、R0切除後。ACTS-GC試験に基づく補助化学療法で正しいのはどれか。",
+            ["S-1単剤を1年間投与", "SOX療法6ヶ月", "S-1単剤6週間", "経過観察のみ"],
+            0,
+            "【正解】ACTS-GC試験：Stage II（pT1除く）以上のR0切除胃癌にS-1単剤1年投与で5年DFS・OS改善。日本のStage II標準補助療法。\n\n【Stage III】JACCRO GC-07等によりS-1+オキサリプラチン（SOX）1年も選択肢。\n\n【誤答】SOX6ヶ月は主にStage III。6週間は投与期間として不適切。Stage II pT2はACTS-GC対象。"),
+          q("進行・再発胃癌。一次SOX後増悪。RAINBOW試験に基づく二次治療はどれか。",
+            ["パクリタキセル（80mg/m² 第1,8,15日/q4w）+ ラムシルマブ", "ドセタキセル + ラムシルマブ（REGARD試験レジメン）", "イリノテカン単独", "SOX再投与"],
+            0,
+            "【正解】RAINBOW試験：一次化学療法後増悪の進行・再発胃癌でパクリタキセル週1/q4w + ラムシルマブ（8mg/kg q2w）がOS延長。日本ではパクリタキセル週1併用が一般的。\n\n【REGARD試験】ドセタキセル60mg/m² q3w + ラムシルマブも有効だが、RAINBOWは日本でより広く用いられる。\n\n【誤答】イリノテカン単独はOS延長エビデンスが限定的。SOX再投与は6ヶ月以上の間隔等を考慮するが二次標準ではない。"),
+          q("進行・再発胃癌患者。トラスツズマブ投与中にLVEF 45%に低下（ベースライン55%）。対応として最も適切なのはどれか。",
+            ["トラスツズマブ中断し、心機能回復後に再開可否を検討", "トラスツズマブ継続、LVEFモニタリングのみ", "即座にT-DXdへ切り替え", "アントラサイクリン追加"],
+            0,
+            "【正解】トラスツズマブ関連心毒性（LVEF低下）では中断が原則。ASCO等のガイドライン：LVEF正常値下限未満または≧10%低下で中断、回復後に再開検討。≧16%低下または症状性心不全では永久中止。\n\n【誤答】45%（≧10%低下）は継続不適切。T-DXdも心毒性リスクあり漫然切替不可。アントラサイクリンは心毒性相加的。")
+        ], [
+          q("進行・再発胃癌（HER2陽性、PD-L1 CPS=0、MSI-stable）。一次治療として最も適切なのはどれか。",
+            ["5-FU（またはカペシタビン）+ シスプラチン + トラスツズマブ", "ペムブロリズマブ + トラスツズマブ + 化学療法", "ニボルマブ + SOX", "ペムブロリズマブ単独"],
+            0,
+            "【正解】KEYNOTE-811はPD-L1 CPS≧1が前提。CPS=0では811レジメンの免疫併用利益は示されていない。HER2陽性一次治療の基本はToGA試験に基づくトラスツズマブ+フッオロピリミジン+プラチナ。\n\n【誤答】811はCPS=0では不適。ニボルマブ+SOXはHER2陽性でCPS≧1が必要。ペムブロリズマブ単独はMSI-H向け。"),
+          q("進行・再発胃癌（HER2陰性、PD-L1 CPS=3、MSI-stable）。一次治療としてニボルマブ+化学療法はどうか。",
+            ["CPS<5のためCheckMate 649の適応外（HER2陰性例）", "CPS≧1で適応あり", "MSI-stableでも必ず適応", "HER2陰性ではニボルマブは一切使用不可"],
+            0,
+            "【正解】CheckMate 649：HER2陰性例ではPD-L1 CPS≧5が必要。CPS=3は適応外。CPS<5ではSOX/CapeOX等の化学療法単独またはCLDN18.2陽性ならゾルベツキシマブ併用等を検討。\n\n【HER2陽性例】CPS≧1でニボルマブ+化学療法が適応。"),
+          q("S-1の作用機序に関する記述で正しいのはどれか。",
+            ["テガフールが5-FUに変換され、ギメラシルがDPD阻害、オテラシルがOPRT阻害により5-FU濃度を維持", "カペシタビンのプロドラッグである", "プラチナ製剤と同じDNA交結機序", "チミジル酸合成酵素直接阻害薬"],
+            0,
+            "【正解】S-1は3成分配合：テガフール（5-FU前駆体）、ギメラシル（ジヒドロピリミジン脱水素酵素=DPD阻害→5-FU分解抑制）、オテラシル（オリート酸リンリボシルトランスフェラーゼ阻害→5-FUの腫瘍選択的活性化）。\n\n【誤答】カペシタビンは別の経口5-FU前駆体。S-1は間接的に5-FUを増やす前駆体設計。"),
+          q("進行・再発胃癌のHER2判定。IHC 3+の場合の正しい記述はどれか。",
+            ["FISH不要でHER2陽性と判定", "FISH陽性を確認してから陽性判定", "IHC 2+と同様にFISH必須", "HER2陰性と判定"],
+            0,
+            "【正解】ASCO/CAPガイドライン（胃癌）：IHC 3+はFISH/in situ hybridization不要でHER2陽性。IHC 2+はFISH/ISH追加検査。IHC 0-1+は陰性。\n\n【臨床的意義】IHC 3+は強い膜染色で、トラスツズマブ等HER2標的治療の対象。"),
+          q("進行・再発胃癌。腹膜播種（CY+）を伴う。治療方針として最も適切なのはどれか。",
+            ["全身化学療法を中心とし、症状に応じて腹水穿刺・腹腔内治療も検討", "根治切除を第一選択", "放射線単独", "BSCのみ（化学療法禁忌）"],
+            0,
+            "【正解】腹膜播種を伴う進行・再発胃癌は基本的に非根治的。全身化学療法（SOX/CapeOX等）が標準。腹水貯留で症状あれば穿刺、一部で腹腔内化学療法（PTX等）も検討。\n\n【誤答】CY+は遠隔転移相当で根治切除は通常不可。PS良好なら化学療法適応。"),
+          q("進行・再発胃癌。オキサリプラチン含有レジメン投与中、手指のしびれと冷たいものへの過敏が出現。Grade 2神経障害の管理で正しいのはどれか。",
+            ["オキサリプラチン減量または投与間隔延長、冷感回避指導", "オキサリプラチン増量", "G-CSF投与", "即座にS-1単剤へ切替（神経障害改善前）"],
+            0,
+            "【正解】オキサリプラチン特有の冷感過敏（cold allodynia）と蓄積性末梢神経障害。Grade 2以上で減量・間隔延長を検討。投与前後3-5日間の冷たいもの接触回避を指導。\n\n【注意】神経障害は消失に時間を要し、中止後も増悪することがある。"),
+          q("進行・再発胃癌。UGT1A1*28/*28ホモ接合体。FOLFIRI導入時のイリノテカン開始用量で正しいのはどれか。",
+            ["150mg/m²から開始（標準180mg/m²より減量）", "180mg/m²（標準量）", "100mg/m²（過度な減量）", "イリノテカンは禁忌"],
+            0,
+            "【正解】UGT1A1*28/*28（Gilbert症候群型）はイリノテカンのグルクロン酸抱合能低下→SN-38（活性代謝物）蓄積→重篤な下痢・好中球減少。日本のパッケージ等では180→150mg/m²減量推奨。\n\n【*1/*28】中間型：150mg/m²推奨。*1/*1：180mg/m²。"),
+          q("進行・再発胃癌。ネオアジュバント化学療法後にR0切除可能となった。術後補助療法について正しいのはどれか。",
+            ["切除前と同一レジメンの継続、またはガイドライン推奨の補助療法へ移行", "術後は必ず経過観察", "ネオアジュバントで十分なため補助療法不要", "放射線単独"],
+            0,
+            "【正解】ネオアジュバント後R0切除例では、病理学的奏効に応じた術後補助化学療法（同一レジメン継続またはS-1等）が推奨される場合がある。病期降下・R0達成は予後改善因子。\n\n【FLOT4等】進行胃癌のネオアジュバントでFLOT（5-FU+LV+オキサリプラチン+ドセタキセル）が欧州で使用。"),
+          q("進行・再発胃癌。ラムシルマブの作用機序と主要副作用の組み合わせで正しいのはどれか。",
+            ["VEGFR-2拮抗 — 高血圧、蛋白尿", "HER2阻害 — 心毒性", "EGFR阻害 — 皮膚障害", "PD-1阻害 — 甲状腺機能異常"],
+            0,
+            "【正解】ラムシルマブはVEGFR-2に結合するヒト化IgG1モノクローナル抗体。抗VEGF療法共通の高血圧、蛋白尿、創治癒遅延等に注意。\n\n【REGARD/RAINBOW】一次化学療法後増悪例でOS延長。"),
+          q("進行・再発胃癌。ペムブロリズマブの投与継続基準（奏効判定）について正しいのはどれか。",
+            ["RECISTでSD以上なら24ヶ月または疾患進行まで継続可能", "2サイクルでPR必須、否则中止", "6サイクルで必ず中止", "1回投与のみ"],
+            0,
+            "【正解】免疫チェックポイント阻害薬はpseudo-progression（偽進行）があり、RECIST SD/PR/CRで24ヶ月（または進行確認まで）継続が一般的。早期の疾患増大でも一時的なら継続検討。\n\n【iRECIST】免疫療法評価ではiRECISTも参照。")
+        ], [
+          q("進行・再発胃癌。5-FU + ロイコボリン（LV）併用の理論的根拠として正しいのはどれか。",
+            ["LVがチミジル酸合成酵素に結合し、5-FUの阻害を安定化・増強", "LVが5-FUの腎排泄を促進", "LVがDPDを阻害", "LVがプラチナ感受性を増加"],
+            0,
+            "【正解】5-FUは活性代謝物FdUMPがチミジル酸合成酵素（TS）を阻害。LV（5-フォームルテトラヒドロ葉酸）はTSに結合し、FdUMP-TS複合体を安定化→5-FU効果増強。FOLFOX/FOLFIRI等のLV併用根拠。\n\n【Modulation】5-FU/LV併用はmodulationと呼ばれる。"),
+          q("進行・再発胃癌。イリノテカンの活性代謝物と主要毒性の組み合わせで正しいのはどれか。",
+            ["SN-38 — 遅発性下痢、好中球減少", "オキサリプラチン — 冷感過敏", "シスプラチン — 腎毒性", "S-1 — 手足症候群"],
+            0,
+            "【正解】イリノテカンはカルボキシエステラーゼでSN-38に変換（活性型）。SN-38はトポイソメラーゼI阻害。遅発性下痢（投与後数日）と好中球減少が特徴。UGT1A1多型で毒性リスク変動。\n\n【対策】下痢：ロペラミド早期投与。好中球減少：G-CSF。"),
+          q("進行・再発胃癌。ドセタキセル + ラムシルマブ（REGARD）とパクリタキセル + ラムシルマブ（RAINBOW）の比較で正しいのはどれか。",
+            ["いずれも一次化学療法後増悪例でOS延長、日本ではRAINBOWレジメンがより一般的", "REGARDのみ有効", "RAINBOWは一次治療", "両試験ともHER2陽性限定"],
+            0,
+            "【正解】REGARD（ドセタキセル60mg/m² q3w+RAM）、RAINBOW（PTX 80mg/m² d1,8,15/q4w+RAM 8mg/kg q2w）いずれもOS改善。日本の臨床ではPTX週1/q4wが多く用いられる。\n\n【HER2】いずれもHER2状態問わず使用可能。"),
+          q("進行・再発胃癌。T-DXd（トラスツズマブ デルクステカン）の主要副作用で特に注意が必要なのはどれか。",
+            ["間質性肺疾患（ILD）/ 好中球減少", "冷感過敏", "消化管穿孔（VEGF阻害様）", "ブレオマイシン様肺毒性"],
+            0,
+            "【正解】T-DXdはHER2標的ADC（トポイソメラーゼI阻害薬リンク）。間質性肺疾患（ILD）が重篤な副作用として知られ、発症時は投与中断・ステロイド等の適切な管理が必要。好中球減少も頻度が高い。\n\n【モニタリング】呼吸器症状に注意。"),
+          q("進行・再発胃癌。ゾルベツキシマブ投与時に注意すべき副作用はどれか。",
+            ["吐き気・嘔吐（NK1拮抗薬併用推奨）", "冷感過敏", "ブレオマイシン様肺線維症", "心筋症"],
+            0,
+            "【正解】ゾルベツキシマブはCLDN18.2標的抗体。吐き気・嘔吐が非常に高頻度（≧80%）のため、NK1拮抗薬+5-HT3拮抗薬+ステロイドの3剤併用制吐が推奨される。\n\n【SPOTLIGHT/GLOW】化学療法併用でOS/PFS改善。"),
+          q("進行・再発胃癌。RECIST評価で部分奏効（PR）と判定される腫瘍縮小率の基準はどれか。",
+            ["靶病変の径和がベースライン比30%以上減少", "50%以上減少", "20%以上減少", "完全消失のみ"],
+            0,
+            "【正解】RECIST 1.1：PR=靶病変径和がベースライン比≧30%減少（PD基準未満）。CR=全靶病変消失。SD=PR/PD基準未満。\n\n【専門医試験】治験評価基準の理解も重要。"),
+          q("進行・再発胃癌。Performance Status（PS）3の患者への化学療法方針として最も適切なのはどれか。",
+            ["BSC中心、化学療法は慎重判断（通常は非推奨）", "SOX標準量で開始", "必ず免疫チェックポイント阻害薬単独", "高用量MTX"],
+            0,
+            "【正解】PS 3-4では化学療法の毒性リスクが利益を上回ることが多く、原則BSC中心。PS 0-2で化学療法適応を検討。高齢者・合併症では減量・単剤も選択。\n\n【緩和】症状コントロールとQOL優先。"),
+          q("進行・再発胃癌。化学療法効果判定後、Maintenance（維持）療法として適切なのはどれか。",
+            ["奏効/安定後にS-1またはカペシタビン単剤等への変更", "同一レジメンを無期限継続のみ", "即座に全薬剤中止", "放射線単独"],
+            0,
+            "【正解】一定サイクル後にPR/SDを得た場合、S-1/カペシタビン単剤等への維持療法でQOL維持しつつPFS延長を目指す戦略がある（試験・ガイドライン参照）。プラチナ製剤早期中止で神経障害予防も目的。\n\n【個別化】患者状態・病勢で判断。"),
+          q("進行・再発胃癌。BSC（Best Supportive Care）に含まれる要素として誤っているのはどれか。",
+            ["がん化学療法の無条件継続", "疼痛管理", "栄養サポート", "心理社会的支援"],
+            0,
+            "【正解】BSCは症状緩和・QOL改善・心理社会的支援を含む総合的ケア。化学療法は利益・リスク評価の上で選択的に行い、無条件継続はBSCの定義に反する。\n\n【緩和ケア】早期からの統合が推奨（WHO定義）。"),
+          q("進行・再発胃癌。免疫チェックポイント阻害薬のirAE（免疫関連有害事象）で正しいのはどれか。",
+            ["甲状腺機能異常は無症状で発見されることも多い", "必ず投与開始1週間以内に発現", "ステロイド投与は禁忌", "irAEは軽度のみ"],
+            0,
+            "【正解】ICIのirAE：甲状腺機能異常（甲状腺炎→亢進→低減）、皮膚障害、大腸炎、肺炎、肝障害、副腎不全等。甲状腺異常は無症状でTSH異常として発見されることも。Grade≧2でステロイド投与検討。\n\n【モニタリング】定期TSH等。"),
+          q("進行・再発胃癌。Child-Pugh Bの肝硬変合併例。S-1投与について正しいのはどれか。",
+            ["重度肝障害ではS-1は禁忌または慎重投与", "肝硬変はS-1投与の禁忌ではない", "増量推奨", "S-1は肝代謝不要のため自由投与"],
+            0,
+            "【正解】S-1は主に肝で代謝される。重度肝障害（Child-Pugh B/C）では禁忌または大幅減量・慎重投与。5-FU系は肝機能障害時に毒性増強リスク。\n\n【モニタリング】肝機能定期検査。"),
+          q("進行・再発胃癌。シスプラチンとカルボプラチンの使い分けで正しいのはどれか。",
+            ["シスプラチン：腎毒性・嘔吐性高いが有効性エビデンス確立、カルボプラチン：腎毒性低減だが嘔吐性低い", "カルボプラチンはAUC固定投与不可", "シスプラチンは経口投与", "両剤とも同一用量で投与"],
+            0,
+            "【正解】シスプラチン：水化必須、腎毒性・重度嘔吐。カルボプラチン：Calvert式（AUC×GFR）で投与量決定、腎毒性・嘔吐性は相対的に低い。ToGA等ではシスプラチンがエビデンス中心だが、腎機能・PSに応じカルボプラチン代替も。\n\n【嘔吐】シスプラチンは高エメトジェニック。"),
+          q("進行・再発胃癌。多剤耐性（MDR）関連で5-FU resistanceの機序に関与するのはどれか。",
+            ["DPD（ジヒドロピリミジン脱水素酵素）活性亢進", "HER2増幅", "ALK融合", "BRAF V600E"],
+            0,
+            "【正解】5-FUはDPDで不活化される。DPD活性亢進は5-FU耐性機序の一つ。S-1のギメラシルはDPD阻害により5-FU濃度を維持する設計。\n\n【臨床】DPD完全欠損症例では5-FU/S-1/カペシタビンで重篤な毒性リスク。"),
+          q("進行・再発胃癌。化学療法関連FN（発熱性好中球減少症）リスク≧20%のレジメンに対するG-CSFの投与区分で正しいのはどれか。",
+            ["一次予防（Primary prophylaxis）推奨", "二次予防のみ", "G-CSFは不要", "発熱後48時間以上経過してから投与"],
+            0,
+            "【正解】ASCO/NCCNガイドライン：FNリスク≧20%のレジメンではG-CSF一次予防推奨。10-20%は患者因子考慮。投与は化学療法後24-72時間以内。\n\n【ペグフィルグラスチム】1回投与/q cycleも選択。"),
+          q("進行・再発胃癌。ペムブロリズマブ+化学療法投与中に免疫性大腸炎（Grade 3）が疑われた場合の対応として最適なのはどれか。",
+            ["ペムブロリズマブ中断 + ステロイド（例：プレドニゾロン1-2mg/kg）", "ペムブロリズマブ継続", "G-CSF投与", "5-HT3拮抗薬追加"],
+            0,
+            "【正解】Grade 3-4 irAEではICI中断/中止+ステロイド（1-2mg/kg/日）が基本。大腸炎では症状改善まで投与、必要時インフリキシマブ追加。改善後のICI再開は慎重に。\n\n【誤答】継続は禁忌。G-CSF/制吐薬は不適切。"),
+          q("進行・再発胃癌。病理：低分化腺癌、印環細胞癌成分50%。化学療法感受性について正しいのはどれか。",
+            ["印環細胞癌成分が多いと化学療法感受性が低い傾向があり、CLDN18.2/HER2/MSI等の検査が重要", "印環細胞癌は必ず化学療法不応", "分化度は治療選択に無関係", "印環細胞癌は免疫療法のみ"],
+            0,
+            "【正解】印環細胞癌・低分化型は化学療法感受性が相対的に低い報告があるが、治療方針は分子標的（HER2, CLDN18.2, MSI, PD-L1）に基づく。全例一律不応ではない。\n\n【検査】HER2, CLDN18.2, MSI/dMMR, PD-L1の評価が治療選択に必須。"),
+          q("進行・再発胃癌。TAS-102（チラザド）の投与方法で正しいのはどれか。",
+            ["トリフルリジン35mg/m² + チピラシル20mg/m² を1日2回、第1-5日・第15-19日/q4w経口", "連日経口投与/qd", "静脈内投与/q3w", "週1回経口"],
+            0,
+            "【正解】TAS-102はトリフルリジン（チミジン類似体）+チピラシル（チミジンホスホリラーゼ阻害→トリフルリジン分解抑制）。TAGS試験レジメン：35mg/m² bid d1-5, d15-19/q4w。\n\n【毒性】骨髄抑制（好中球減少）。"),
+          q("進行・再発胃癌。レゴラフェニブ160mg/dayの投与方法で正しいのはどれか。",
+            ["1-3週：80mg/day → 4週以降160mg/day（1日1回3週投与/1週休薬）", "160mg/day連日", "週1回投与", "静脈内投与"],
+            0,
+            "【正解】レゴラフェニブはINTEGRATE-J等で確立。160mg/day（3週ON/1週OFF）が標準。開始時80mg/dayから漸増し手足症候群等の毒性を軽減。\n\n【毒性】手足症候群、高血圧、疲労、下痢。"),
+          q("進行・再発胃癌。治療方針決定時に必須の検査セットとして最も適切なのはどれか。",
+            ["HER2, MSI/dMMR, PD-L1（免疫療法検討時）, CLDN18.2, 全身評価（CT等）", "CEAのみ", "PET-CTのみ", "病理診断のみ"],
+            0,
+            "【正解】進行・再発胃癌の薬物療法選択には分子標的検査が必須：HER2（ToGA/811/T-DXd）、MSI/dMMR（ペムブロリズマブ）、PD-L1 CPS（649/811）、CLDN18.2（ゾルベツキシマブ）。画像で病勢・転移評価。\n\n【専門医試験】バイオマーカー駆動治療の理解が核心。"),
+          q("進行・再発胃癌。化学療法奏効後の再開（re-challenge）について正しいのはどれか。",
+            ["プラチナ製剤：6ヶ月以上の無治療間隔後の再投与で再度奏効する例がある", "プラチナは1回使用で永久に無効", "S-1再投与は絶対禁忌", "再開時は必ず同一レジメン・同一用量"],
+            0,
+            "【正解】プラチナ感受性の再獲得（platinum re-challenge）：無治療間隔6ヶ月以上で再度プラチナ含有レジメンが有効な例がある。間隔・以前の毒性・病勢を考慮。\n\n【個別化】減量・間隔調整も検討。")
+        ])
+      },
+      colorectal: {
+        name: "大腸癌", icon: "🔬", color: "#2563eb",
+        questions: build50([
+          q("68歳男性。初発進行大腸癌（MSI-H/dMMR、RAS/BRAF野生型、原発巣：横行結腸）。一次治療として最も適切なのはどれか。",
+            ["ペムブロリズマブ単独", "FOLFOX + セツキシマブ", "FOLFOX + ベバシズマブ", "5-FU/LV単独"],
+            0,
+            "【正解】KEYNOTE-177試験：初発MSI-H/dMMR進行大腸癌の一次治療でペムブロリズマブ単独がFOLFOX/FOLFIRIよりPFS優越。現行ガイドラインでもMSI-H/dMMR一次治療の第一選択。\n\n【本症例】MSI-H/dMMRのため免疫単独が最適。RAS/BRAF野生型でもMSI-Hがあれば化学療法より免疫優先。\n\n【誤答】FOLFOX+抗EGFRはMSS・RAS野生型左側癌の標準。FOLFOX+ベバはMSS RAS変異例等。5-FU/LV単独はMSI-H一次治療として不十分。"),
+          q("58歳女性。初発進行大腸癌（RAS/BRAF野生型、原発巣：S状結腸、MSI-stable）。一次治療として最も適切なのはどれか。",
+            ["FOLFIRI + セツキシマブ（またはパニツムマブ）", "FOLFIRI + ベバシズマブ", "FOLFOX + セツキシマブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】RAS/BRAF野生型・左側結腸癌（脾曲以遠）では抗EGFR抗体併用が標準。Fire-3、CALGB/SWOG 80405、PARADIGM等で左側癌で抗EGFRのOS利益が大きい。\n\n【本症例】S状結腸=左側、RAS/BRAF野生型→FOLFIRI/FOLFOX+セツキシマブ/パニツムマブ。\n\n【誤答】ベバシズマブはRAS変異例や右側癌で優先されやすい。ペムブロリズマブ単独はMSI-H/dMMRが主適応。"),
+          q("62歳男性。初発進行大腸癌（KRAS G12D変異、原発巣：盲腸、MSI-stable）。一次治療として最も適切なのはどれか。",
+            ["FOLFOX + ベバシズマブ", "FOLFOX + セツキシマブ", "FOLFIRI + パニツムマブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】RAS変異陽性では抗EGFR抗体（セツキシマブ/パニツムマブ）は無効か有害（PRIME試験等）。右側結腸癌（盲腸）でもRAS変異があればベバシズマブ併用化学療法が標準。\n\n【原発巣側性】右側癌では抗EGFRの利益が限定的（Fire-3、80405）。RAS変異例ではベバシズマブ選択。\n\n【誤答】B-CはRAS変異で抗EGFR禁忌。DはMSSでは一次単独非推奨。"),
+          q("55歳女性。BRAF V600E変異陽性・MSI-stable進行大腸癌。一次治療としてBEACON試験に基づき推奨されるのはどれか。",
+            ["エンコラフェニブ + セツキシマブ + mFOLFOX6", "FOLFOX + ベバシズマブ", "FOLFOX + セツキシマブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】BEACON CRC試験：BRAF V600E陽性MSS進行大腸癌の一次治療でエンコラフェニブ+セツキシマブ+mFOLFOX6がFOLFOX+ベバシズマブよりOS延長。BRAF V600Eは予後不良因子だが標的治療で改善。\n\n【機序】エンコラフェニブ（BRAF阻害）+セツキシマブ（EGFR阻害）の二重阻害でMAPKシグナル抑制。\n\n【誤答】B-CはBRAF V600E MSS一次治療の標準ではない。DはMSI-H向け。"),
+          q("52歳男性。Stage III（pT3N1aM0）上行結腸癌、R0切除後。IDEA試験に基づく補助化学療法で最も適切なのはどれか。",
+            ["CapeOX 3ヶ月（低リスクN1）", "CapeOX 6ヶ月（必須）", "イリノテカン単剤1年", "経過観察のみ"],
+            0,
+            "【正解】IDEA/SCOT等の統合解析：低リスクStage III（T1-3N1）ではCapeOX 3ヶ月が6ヶ月と非劣性。高リスク（T4またはN2）では6ヶ月推奨。\n\n【本症例】pT3N1a=低リスク→3ヶ月CapeOXが選択肢。\n\n【誤答】必ず6ヶ月とは限らない。イリノテカン単剤はStage III補助の標準ではない。"),
+          q("64歳女性。進行大腸癌。FOLFOX+ベバシズマブ→FOLFIRI+ベバシズマブの2レジメン後に増悪。PS 0。三次治療として最も適切なのはどれか。",
+            ["レゴラフェニブまたはTAS-102", "FOLFOX + セツキシマブ（RAS野生型でも）", "ペムブロリズマブ単独（MSS）", "5-FU/LV単独"],
+            0,
+            "【正解】2レジメン以上の既治療後：レゴラフェニブ（CORRECT試験）またはTAS-102（RECOURSE試験）がOS延長を示した標準的3次治療。順序に決定的優先度はなく患者因子で選択。\n\n【誤答】2レジメン後の抗EGFR初回投与は通常なし。MSSでのペムブロリズマブ単独3次は効果限定的。5-FU/LV単独は3次として不十分。"),
+          q("59歳男性。進行大腸癌。FOLFIRI導入予定。UGT1A1*28/*28ホモ接合体。イリノテカン開始用量として最も適切なのはどれか。",
+            ["150mg/m²（標準180mg/m²から減量）", "180mg/m²（標準量）", "220mg/m²（増量）", "イリノテカンは禁忌"],
+            0,
+            "【正解】UGT1A1*28/*28（Gilbert型）はSN-38（イリノテカン活性代謝物）のグルクロン酸抱合低下→重篤な遅発性下痢・好中球減少。日本のガイドライン等では180→150mg/m²減量推奨。\n\n【*1/*28】中間型も150mg/m²推奨。*1/*1は180mg/m²。\n\n【誤答】標準量は毒性リスク高。禁忌ではないが大幅減量が必要。"),
+          q("61歳女性。FOLFOX投与中（第6サイクル）。手指しびれGrade 2、冷たいものへの過敏。今後の方針として最も適切なのはどれか。",
+            ["オキサリプラチン中止、5-FU/LV単独維持またはFOLFIRIへ切替", "オキサリプラチン増量", "FOLFOX継続（神経障害は可逆）", "G-CSF投与"],
+            0,
+            "【正解】オキサリプラチン蓄積性末梢神経障害+冷感過敏（cold allodynia）。Grade 2以上でオキサリプラチン中止・減量が推奨。5-FU/LV維持またはイリノテカンベースへ切替。\n\n【注意】神経障害は中止後も増悪・長期持続することがある。\n\n【誤答】増量・継続は不適切。G-CSFはFN対策。"),
+          q("57歳男性。進行大腸癌（KRAS G13D変異、MSI-stable）。一次治療レジメンとして不適切なのはどれか。",
+            ["FOLFOX + パニツムマブ", "FOLFOX + ベバシズマブ", "FOLFIRI + ベバシズマブ", "FOLFOXIRI + ベバシズマブ（PS良好例）"],
+            0,
+            "【正解】RAS変異（KRAS/NRAS exon2-4）は抗EGFR抗体の禁忌/無効。PRIME、20050182等でRAS変異例にパニツムマブ併用は有害。\n\n【RAS検査】exon2（codon12/13）のみでなくexon3-4も含む拡大RAS検査が推奨。\n\n【誤答】B-DはRAS変異例で選択可能な化学療法±ベバ。"),
+          q("70歳女性。進行大腸癌（MSI-H/dMMR、ニボルマブ単独8サイクル後PR持続）。CheckMate 142試験の知見に関する記述で正しいのはどれか。",
+            ["MSI-H/dMMR大腸癌でニボルマブ±イピリムマブに高い奏効率", "MSI-Hでも化学療法が必ず免疫より優越", "MSS大腸癌でもニボルマブ単独が一次標準", "MSI-Hは5-FU感受性が高い"],
+            0,
+            "【正解】CheckMate 142：MSI-H/dMMR進行大腸癌でニボルマブ単独またはニボルマブ+イピリムマブに高いORR・持続的奏効。KEYNOTE-177と合わせMSI-H/dMMRは免疫療法が標準。\n\n【誤答】MSI-Hは5-FU単独感受性低い報告あり。MSS一次標準は化学±標的。")
+        ], [
+          q("56歳女性。RAS/BRAF野生型進行大腸癌。FOLFOX+パニツムマブ一次治療後PR、8サイクル後維持療法へ。CAIRO3試験に基づく維持療法として最も適切なのはどれか。",
+            ["5-FU/LV + パニツムマブ維持", "パニツムマブ単独", "FOLFOX継続（オキサリプラチン含む）", "TAS-102"],
+            0,
+            "【正解】CAIRO3：FOLFOX+ベバシズマブ（または抗EGFR併用）で8サイクル後、5-FU/LV+同一分子標的薬維持が全レジメン継続よりPFS延長かつオキサリプラチン毒性回避。\n\n【本症例】RAS野生型左側なら5-FU/LV+パニツムマブ維持が合理的。\n\n【誤答】全レジメン継続は神経障害リスク。TAS-102は3次以降。"),
+          q("49歳男性。HER2 IHC 3+進行大腸癌（RAS/BRAF野生型）。トラスツズマブ+化学療法2レジメン後増悪。次レジメンとして最も適切なのはどれか。",
+            ["トラスツズマブ デルクステカン（T-DXd）", "FOLFOX + セツキシマブ", "ペムブロリズマブ単独（MSS）", "レゴラフェニブ"],
+            0,
+            "【正解】DESTINY-CRC01試験：HER2 IHC 3+またはIHC 2+/ISH+の進行大腸癌（既治療後）でT-DXdに高いORR。HER2増幅大腸癌（≈3-5%）の新標的。\n\n【誤答】2レジメン後のFOLFOX+抗EGFR初回は不適。MSS免疫単独はHER2標的治療より劣る。レゴラフェニブはHER2非標的。"),
+          q("53歳男性。PS 0、初発進行大腸癌（RAS/BRAF野生型、MSI-stable、肝転移3個）。積極的化学療法として最も適切なのはどれか。",
+            ["FOLFOXIRI + ベバシズマブ", "5-FU/LV単独", "レゴラフェニブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】TRIBE、GONO FIr-B等：PS良好・適切な臓器機能の初発進行大腸癌でFOLFOXIRI+ベバシズマブはFOLFOX/FOLFIRIよりPFS/ORR改善。肝転移切除可能化も目的。\n\n【誤答】5-FU単独は積極治療として不十分。レゴラフェニブ/TAS-102は3次以降。免疫単独はMSI-H向け。"),
+          q("45歳女性。cT3N1M0直腸癌（下直腸、肛門縁4cm）。TNT（Total Neoadjuvant Therapy）を検討する理由として正しいのはどれか。",
+            ["遠隔転移リスク低減と局所制御・括约肌温存率向上", "MSI-H判定のため", "抗EGFR抗体の前投与", "補助化学療法の省略"],
+            0,
+            "【正解】低位置直腸癌ではTNT（短期化学療法→化学放射線→手術、または逆順）でpCR率向上・遠隔転移抑制・括约肌温存を目指す。RAPIDO、PRODIGE 23等。\n\n【誤答】TNTは局所進行直腸癌の治療戦略。補助療法省略が目的ではない。"),
+          q("60歳男性。初発進行大腸癌（RAS野生型、MSI-stable、肝転移5個・両葉）。conversion therapyの目的として最も適切なのはどれか。",
+            ["化学療法で肝転移を切除可能化し、R0切除を目指す", "肝転移は必ず緩和ケアのみ", "原発巣のみ切除", "放射線単独"],
+            0,
+            "【正解】両葉多発肝転移でもRAS野生型等で強力な化学療法（FOLFOXIRI等）+切除/消融でR0達成すれば5年生存30-50%の報告。conversion therapyは進行大腸癌肝転移の重要戦略。\n\n【条件】PS、残肝量、門脈浸潤等を多職種で評価。"),
+          q("58歳女性。カペシタビン投与2週目にGrade 4好中球減少・粘膜炎。DPYD*2/*2（完全欠損）判明。今後の方針として最も適切なのはどれか。",
+            ["5-FU/カペシタビン/S-1/TAS-102は原則禁忌、別レジメンを選択", "カペシタビン50%減量で再開", "ロイコボリン追加で継続", "G-CSFのみで継続"],
+            0,
+            "【正解】DPYD（DPD）完全欠損症例では5-FU前駆体（カペシタビン、S-1、TAS-102のトリフルリジンも関連）で生命危険の重篤毒性。投与前DPYD遺伝子検査推奨（CPICガイドライン）。\n\n【誤答】減量でも完全欠損では禁忌。TAS-102も5-FU系代謝経路に注意。"),
+          q("63歳男性。RAS野生型左側進行大腸癌。FOLFOX+セツキシマブ一次→FOLFIRI+セツキシマブ二次後増悪。3次治療の選択として正しいのはどれか。",
+            ["レゴラフェニブまたはTAS-102（抗EGFR再投与は通常3次以降の選択肢ではない）", "FOLFOX+セツキシマブ再投与", "セツキシマブ単独", "ペムブロリズマブ単独（MSS）"],
+            0,
+            "【正解】2レジメン（抗EGFR含む）後の3次治療はCORRECT/RECOURSEで確立したレゴラフェニブ/TAS-102。抗EGFR re-challengeはREVERSE等の限定的状況（RAS野生型維持、抗EGFR free interval等）。\n\n【誤答】3次で抗EGFR初回相当の投与は通常なし。"),
+          q("55歳女性。PARADIGM試験の知見に関する記述で正しいのはどれか。",
+            ["RAS野生型左側進行大腸癌でFOLFOX+パニツムマブがFOLFOX+ベバシズマブよりOS延長", "右側癌で抗EGFRが必ず優越", "RAS変異例でも抗EGFR推奨", "MSI-Hが主要対象"],
+            0,
+            "【正解】PARADIGM試験（日本）：RAS野生型左側（脾曲以遠）進行大腸癌一次治療でFOLFOX+パニツムマブがFOLFOX+ベバシズマブよりOS優越（右側では非劣性）。左側癌で抗EGFR優先の強いエビデンス。\n\n【誤答】右側では抗EGFR利益限定的。RAS変異は禁忌。"),
+          q("67歳男性。進行大腸癌。ベバシズマブ+FOLFIRI投与中、最近消化管穿孔疑い。ベバシズマブに関する記述で正しいのはどれか。",
+            ["消化管穿孔・瘻孔形成リスクがあり、疑い時は中止", "RAS野生型左側癌の一次標準", "皮膚障害が主な毒性", "術前2週間以内の投与推奨"],
+            0,
+            "【正解】ベバシズマブ（抗VEGF）：消化管穿孔、創治癒遅延、出血、高血圧、蛋白尿、動脈血栓塞栓症等。穿孔疑い・術前（通常6-8週前まで中止）は投与禁忌/中断。\n\n【誤答】左側RAS野生型一次標準は抗EGFR。皮膚障害は抗EGFRの典型。"),
+          q("54歳女性。RAS野生型進行大腸癌。セツキシマブ初回投与30分後にGrade 3発疹・発熱。対応として最も適切なのはどれか。",
+            ["投与中断、ステロイド・抗ヒスタミン薬、再投与は慎重に（前投薬強化）", "セツキシマブ増量", "ベバシズマブへ即切替（同一機序）", "投与継続（Infusion reactionは軽微）"],
+            0,
+            "【正解】抗EGFR抗体（セツキシマブ/パニツムマブ）のInfusion reaction+acneiform rash。Grade 3以上は中断、ステロイド等で管理。再投与時は前投薬（抗ヒスタミン、解熱、ステロイド）強化。\n\n【皮膚毒性】多くの患者で発疹（効果のバイオマーカーとも）。保湿・日光回避。"),
+          q("Stage IV大腸癌（原発巣・肝転移1個のみ、PS 0）。原発巣無症状。治療方針として最も適切なのはどれか。",
+            ["化学療法±肝転移局所治療、原発巣は原則切除しない（症状例除く）", "原発巣+肝転移同時切除を必ず第一選択", "原発巣のみ切除", "BSCのみ"],
+            0,
+            "【正解】無症状原発巣の減量手術はOS改善エビデンス乏しい（JCOG等）。化学療法+肝転移切除/消融が標準。原発巣切除は閉塞・出血等の症状時。\n\n【oligometastatic】限局転移でも全身化学療法が基本。"),
+          q("51歳男性。Stage III（pT4aN2bM0）結腸癌R0切除後。IDEA試験に基づく補助化学療法期間として最も適切なのはどれか。",
+            ["CapeOX 6ヶ月", "CapeOX 3ヶ月", "5-FU/LV 3ヶ月", "経過観察"],
+            0,
+            "【正解】IDEA：高リスクStage III（T4またはN2）ではCapeOX 6ヶ月が標準。低リスク（T1-3N1）では3ヶ月も選択肢。\n\n【本症例】pT4aN2b=高リスク→6ヶ月。\n\n【誤答】3ヶ月は低リスク向け。"),
+          q("66歳女性。FOLFOX 12サイクル後PR。オキサリプラチン神経障害Grade 1。Maintenance方針として最も適切なのはどれか。",
+            ["5-FU/LV ± ベバシズマブ（オキサリプラチン中止）", "FOLFOX継続12サイクル追加", "全薬剤中止", "TAS-102開始"],
+            0,
+            "【正解】一定サイクル後のMaintenance：オキサリプラチン中止し5-FU/LV±ベバ/抗EGFR継持（CAIRO3、OPTIMOX等）。神経障害予防とQOL維持。\n\n【誤答】TAS-102は3次以降。全中止は病勢コントロール不十分。"),
+          q("48歳女性。Lynch症候群（MLH1胚系変異）疑いの大腸癌（42歳発症、MSI-H）。今後の家族対応で正しいのはどれか。",
+            ["胚系遺伝子検査・家族へのカスケードスクリーニング・定期内視鏡", "MSI-Hなら遺伝性除外", "化学療法のみで完結", "CEAのみモニタリング"],
+            0,
+            "【正解】若発・MSI-H大腸癌ではLynch症候群スクリーニング（Bethesda基準→MSI/IHC→胚系検査）。陽性なら家族HNPCCスクリーニング、定期大腸内視鏡（若年から2-3年毎）。\n\n【MLH1】胚系変異vsプロモーターメチル化（散発性MSI-H）の鑑別も重要。"),
+          q("72歳男性。進行大腸癌（MSS、2レジメン後）。KEYNOTE-164試験の知見に関する記述で正しいのはどれか。",
+            ["MSI-H/dMMRコホートでペムブロリズマブに高いORR、MSSコホートではORR低い", "MSSでも一次治療標準", "CPS≧10がMSSの必須条件", "TAS-102との直接比較で優越"],
+            0,
+            "【正解】KEYNOTE-164：MSI-H/dMMR既治療大腸癌でペムブロリズマブORR≈33%。MSSコホートではORR≈2%と低い。MSS既治療での免疫単独は効果限定的。\n\n【誤答】MSS一次標準は化学±標的。CPSは胃癌等の文脈。"),
+          q("57歳男性。TAS-102とレゴラフェニブの使い分けに関する記述で正しいのはどれか。",
+            ["いずれも2レジメン以上後のOS延長を示し、毒性プロファイルで選択", "TAS-102は一次治療、レゴラフェニブは二次", "レゴラフェニブはRAS野生型のみ", "TAS-102は抗EGFR併用必須"],
+            0,
+            "【正解】RECOURSE（TAS-102）・CORRECT（レゴラフェニブ）いずれも2レジメン以上後OS延長。TAS-102：骨髄抑制。レゴラフェニブ：手足症候群、高血圧、疲労。\n\n【順序】決定的優先度なし。"),
+          q("65歳女性。BRAF V600E陽性進行大腸癌。BEACON試験以外の治療選択として正しいのはどれか。",
+            ["エンコラフェニブ+セツキシマブ+イリノテカン（2次以降）", "FOLFOX+セツキシマブ一次", "ペムブロリズマブ単独（MSS）", "5-FU単独"],
+            0,
+            "【正解】BEACON：一次はエンコラフェニブ+セツキシマブ+mFOLFOX6。2次以降はエンコラフェニブ+セツキシマブ+イリノテカンも有効（同一試験のコホート）。BRAF V600E標的治療が標準。\n\n【誤答】MSS免疫単独は不適。FOLFOX+抗EGFRはBRAF V600E一次標準ではない。"),
+          q("50歳男性。RAS野生型右側結腸癌（盲腸）初発進行。80405試験の知見に基づく一次治療として最も適切なのはどれか。",
+            ["FOLFOX + ベバシズマブ（抗EGFRよりベバシズマブ優先）", "FOLFOX + セツキシマブ", "FOLFIRI + パニツムマブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】CALGB/SWOG 80405：RAS野生型でも右側結腸癌ではFOLFOX+ベバシズマブがFOLFOX+セツキシマブよりOS長い傾向。右側癌では抗EGFRの利益が限定的/有害な場合も（Fire-3）。\n\n【左側vs右側】原発巣側性は治療選択の重要因子。"),
+          q("69歳女性。進行大腸癌。CEA 800→化学療法後120に低下→3ヶ月後350に再上昇、画像で新規肝転移。評価として正しいのはどれか。",
+            ["CEA再上昇+画像進行=治療抵抗・レジメン変更の判断材料", "CEA上昇のみで必ず進行", "CEAは治療選択に無関係", "CEA正常化まで治療変更禁止"],
+            0,
+            "【正解】CEAは大腸癌の腫瘍マーカーとして再発・進行モニタリングに有用。画像所見と合わせた総合判断。CEA単独上昇で偽陽性もあり得るが、本例は画像進行あり。\n\n【限界】CEA非産生腫瘍では有用性低い。"),
+          q("46歳男性。POLO試験の対象・結果に関する記述で正しいのはどれか。",
+            ["gBRCA1/2変異陽性進行大腸癌でオラパリブ維持療法がPFS延長", "MSI-H大腸癌の一次治療", "BRAF V600Eの標的治療", "RAS野生型左側癌の抗EGFR"],
+            0,
+            "【正解】POLO試験：gBRCA1/2変異陽性進行大腸癌（プラチナ感受性後）でオラパリブ維持療法がPFS延長。大腸癌のBRCA変異は稀（≈1%）だがPARP阻害の標的。\n\n【誤答】B-Dは別試験・別適応。")
+        ], [
+          q("58歳女性。進行大腸癌（MSS）。CheckMate 8HW試験（ニボルマブ+イピリムマブ vs 化学療法）の対象として正しいのはどれか。",
+            ["MSI-H/dMMR初発進行大腸癌", "RAS野生型左側癌", "BRAF V600E陽性癌", "MSS既治療3次"],
+            0,
+            "【正解】CheckMate 8HW：MSI-H/dMMR初発進行大腸癌でニボルマブ+イピリムマブが化学療法よりPFS/OS改善。MSI-H/dMMRに対するdual ICIの新エビデンス。\n\n【誤答】MSS、BRAF、RAS野生型左側は別適応。"),
+          q("61歳男性。進行大腸癌。レゴラフェニブ160mg/day投与。CORRECT試験の投与方法として正しいのはどれか。",
+            ["160mg/day（3週ON/1週OFF）、開始時80mg/dayから漸増", "160mg/day連日", "週1回400mg", "静脈内投与"],
+            0,
+            "【正解】CORRECT試験：レゴラフェニブ160mg/day（3週投与/1週休薬）。手足症候群予防のため80mg/dayから漸増が一般的。\n\n【毒性】手足症候群、高血圧、疲労、下痢。"),
+          q("55歳女性。TAS-102投与。RECOURSE試験のレジメンとして正しいのはどれか。",
+            ["トリフルリジン35mg/m²+チピラシル20mg/m² 1日2回 d1-5, d15-19/q4w", "連日経口/qd", "静脈内/q3w", "週1回経口"],
+            0,
+            "【正解】TAS-102=トリフルリジン（チミジン類似体）+チピラシル（チミジンホスホリラーゼ阻害→トリフルリジン分解抑制）。RECOURSE：35/20mg/m² bid d1-5,15-19/q4w。\n\n【毒性】骨髄抑制（好中球減少）。"),
+          q("63歳男性。RAS野生型進行大腸癌。抗EGFR抗体投与中の皮膚障害管理で正しいのはどれか。",
+            ["保湿・日光回避・中等度発疹は外用ステロイド/抗生物質、重度は中断検討", "必ず全例中止", "ベバシズマブ追加で改善", "増量で耐性獲得"],
+            0,
+            "【正解】抗EGFR関連皮膚障害（acneiform rash）は効果のサロゲートバイオマーカーとも。Grade 1-2：保湿、日焼け止め、外用薬。Grade 3：中断・ステロイド。\n\n【誤答】軽度で中止不要。ベバは別毒性。"),
+          q("52歳男性。FOLFOX→FOLFIRI後増悪。6ヶ月以上無治療間隔なし。プラチナre-challengeについて正しいのはどれか。",
+            ["6ヶ月以上の無治療間隔後ならFOLFOX再投与で再度奏効の可能性", "プラチナは1回使用で永久無効", "re-challengeは必ず3次治療", "オキサリプラチン再投与は神経障害リスク無視"],
+            0,
+            "【正解】Platinum re-challenge：無治療間隔6ヶ月以上でオキサリプラチン含有レジメン再投与に奏効例あり。以前の神経障害・病勢を考慮。\n\n【本症例】間隔なし→re-challenge非推奨、レゴラフェニブ/TAS-102等を選択。"),
+          q("47歳女性。直腸癌術前化学放射線後ycT0N0（clinical CR）。watch-and-wait戦略について正しいのはどれか。",
+            ["厳密なフォローアップ下で一部選択可能（ONSAR等）", "全例必ず手術", "放射線のみ追加", "化学療法永久中止"],
+            0,
+            "【正解】直腸癌でCRT/TNT後のcCR例ではwatch-and-wait（非手術的管理）が選択肢。ONSAR、IAM等で厳密フォロー（MRI、内視鏡、CEA）。再発時手術可能。\n\n【条件】患者同意・多職種チーム。"),
+          q("70歳男性。高齢・PS 1、Stage III結腸癌術後。補助化学療法で正しいのはどれか。",
+            ["CapeOXまたはカペシタビン単剤（患者状態に応じ減量・期間調整）", "FOLFOXIRI必須", "補助療法禁忌", "ベバシズマブ併用標準"],
+            0,
+            "【正解】高齢者Stage III補助：CapeOX（IDEA期間）またはカペシタビン単剤（MONA-LISA等、高齢向け）。PS・合併症で減量・3ヶ月短縮も検討。\n\n【誤答】FOLFOXIRIは進行期向け。ベバは補助未確立。"),
+          q("59歳女性。進行大腸癌。ペムブロリズマブ投与中にimmune-related colitis Grade 3。対応として最も適切なのはどれか。",
+            ["ペムブロリズマブ中断+ステロイド（1-2mg/kg）、必要時インフリキシマブ", "ペムブロリズマブ継続", "G-CSF投与", "5-FU/LV追加"],
+            0,
+            "【正解】Grade 3-4 irAE（大腸炎）：ICI中断/中止+全身ステロイド。ステロイド抵抗性でインフリキシマブ。改善後のICI再開は慎重。\n\n【MSI-H大腸癌】免疫療法関連毒性の理解は専門医試験重要。"),
+          q("54歳男性。同期性大腸癌+肝転移（PS 0）。手術戦略として正しいのはどれか。",
+            ["化学療法先行→肝・原発の段階的/同時切除を多職種で検討", "必ず原発のみ先に切除", "肝転移切除のみ", "手術禁忌"],
+            0,
+            "【正解】同期性大腸癌肝転移：化学療法で病勢コントロール後、原発+肝の同時/二段階切除。原発巣無症状なら肝優先の場合も。liver-first approachも選択肢。\n\n【多職種】外科・消化器内科・放射線。"),
+          q("56歳女性。MSI-H大腸癌。MLH1蛋白消失、BRAF V600E変異陽性。Lynch症候群の除外所見として正しいのはどれか。",
+            ["BRAF V600E+MLH1メチル化は散発性MSI-Hを示唆", "BRAF V600EはLynch確定", "MSI-Hは必ずLynch", "胚系検査不要"],
+            0,
+            "【正解】MLH1消失+MSI-HでBRAF V600E変異+MLH1プロモーターメチル化→散発性MSI-H（sporadic CIMP-H）を示唆、Lynch除外。Lynch疑いならBRAF野生型+メチル化陰性で胚系検査。\n\n【専門医試験】MSI-Hの病因鑑別は重要。"),
+          q("62歳男性。進行大腸癌。ベバシズマブ関連高血圧Grade 2。対応として最も適切なのはどれか。",
+            ["抗高血圧薬開始・ベバシズマブ継続（Grade 3-4で中断）", "ベバシズマブ永久中止", "増量", "利尿薬のみでベバ中止"],
+            0,
+            "【正解】抗VEGF療法の高血圧は常见。Grade 1-2：ACE阻害薬等で管理しベバ継続可能。Grade 3-4：中断。蛋白尿も定期チェック。\n\n【機序】VEGF阻害による血管機能異常。"),
+          q("48歳男性。RAS/BRAF/MSI検査のタイミングについて正しいのはどれか。",
+            ["一次治療前に原発巣/転移巣からRAS（exon2-4）・BRAF・MSI/dMMRを検査", "3次治療後で十分", "RAS exon2のみ", "MSI検査不要"],
+            0,
+            "【正解】進行大腸癌の薬物療法選択：MSI/dMMR（免疫）、RAS（抗EGFR適否）、BRAF V600E（BEACON）、原発巣側性（抗EGFR vs ベバ）、HER2（T-DXd）—いずれも一次治療前の検査が必須。\n\n【RAS】拡大RAS（exon2,3,4）推奨。"),
+          q("65歳女性。FOLFOX6とmFOLFOX6の違いに関する記述で正しいのはどれか。",
+            ["mFOLFOX6はボーラス5-FU省略のmodifiedレジメン、BEACON等で使用", "mFOLFOX6はオキサリプラチンなし", "FOLFOX6は経口のみ", "同一レジメン"],
+            0,
+            "【正解】mFOLFOX6：オキサリプラチン85mg/m² d1 + LV 400mg/m² + 5-FU 2400mg/m² 46h CI q2w（ボーラス5-FUなし）。BEACON、多数の試験で使用。\n\n【専門医試験】レジメン名称の理解。"),
+          q("53歳男性。進行大腸癌。化学療法FNリスク≧20%のレジメン投与時のG-CSFについて正しいのはどれか。",
+            ["一次予防（Primary prophylaxis）推奨", "発熱後のみ", "G-CSF禁忌", "48時間以上遅延"],
+            0,
+            "【正解】ASCO/NCCN：FNリスク≧20%（FOLFOXIRI等）ではペグフィルグラスチム等の一次予防推奨。10-20%は患者因子考慮。\n\n【投与】化学療法後24-72時間以内。"),
+          q("60歳女性。進行大腸癌（RAS野生型）。Fire-3試験の結果に関する記述で正しいのはどれか。",
+            ["RAS野生型左側癌でFOLFIRI+セツキシマブがFOLFIRI+ベバシズマブよりOS延長", "右側癌で抗EGFR必須", "RAS変異例で抗EGFR優越", "MSI-Hが対象"],
+            0,
+            "【正解】Fire-3：RAS野生型左側進行大腸癌でFOLFIRI+セツキシマブがFOLFIRI+ベバシズマブよりOS延長（右側では差なし/ベバ優越傾向）。原発巣側性の重要性を示した試験。\n\n【PARADIGM】日本でパニツムマブ版の確認。"),
+          q("44歳男性。直腸癌（cT3N1）。欧米標準の術前治療として正しいのはどれか。",
+            ["長期化学放射線（5-FU or カペシタビン併用）→TME", "即時TMEのみ", "補助化学療法のみ", "ベバシズマブ単独"],
+            0,
+            "【正解】欧米：cT3-4またはN+直腸癌に術前化学放射線（NCCN/ESMO）。日本でも術前CRT/TNTが標準化。局所再発低減・括约肌温存。\n\n【TME】全層間膜切除。"),
+          q("68歳女性。進行大腸癌。RECIST SDでペムブロリズマブ（MSI-H）継続中、一時的腫瘤増大。対応として最も適切なのはどれか。",
+            ["pseudo-progressionを考慮し、臨床安定なら継続+短期フォロー", "即中止", "化学療法へ切替", "増量"],
+            0,
+            "【正解】免疫チェックポイント阻害薬はpseudo-progression（偽進行）があり、一時的増大後に縮小例あり。臨床症状安定・SD判定なら継続検討（iRECIST参照）。\n\n【MSI-H大腸癌】持続的奏効が多い。"),
+          q("57歳男性。進行大腸癌治療方針決定時に必須の検査セットとして最も適切なのはどれか。",
+            ["RAS（拡大）, BRAF V600E, MSI/dMMR, 原発巣位置, HER2（再発時）, 全身CT", "CEAのみ", "病理診断のみ", "PET-CTのみ"],
+            0,
+            "【正解】進行大腸癌のprecision medicine：MSI→免疫、RAS→抗EGFR、BRAF V600E→BEACON、側性→抗EGFR/ベバ、HER2→T-DXd。画像で転移評価。\n\n【専門医試験】バイオマーカー駆動治療が核心。"),
+          q("71歳男性。進行大腸癌（MSS、PS 2）。一次治療方針として最も適切なのはどれか。",
+            ["減量5-FU/LV±ベバシズマブまたはカペシタビン±ベバ（個別化）", "FOLFOXIRI標準量", "ペムブロリズマブ単独", "BSCのみ（PS 2は必ず）"],
+            0,
+            "【正解】PS 2・高齢では強力なレジメン（FOLFOXIRI）は通常避け、単剤/減量2剤併用を検討。PS 2でも化学療法適応は個別判断。\n\n【誤答】PS 2=即BSCではない。免疫単独はMSI-H向け。"),
+          q("50歳女性。進行大腸癌。5-FU/LV投与中。ロイコボリン併用の理論的根拠として正しいのはどれか。",
+            ["LVがTSに結合しFdUMP-TS複合体を安定化→5-FU効果増強", "LVがDPD阻害", "LVがベガF阻害", "LVが免疫賦活"],
+            0,
+            "【正解】5-FU活性代謝物FdUMPがチミジル酸合成酵素（TS）阻害。LV（5-フォームルテトラヒドロ葉酸）がTSに結合しFdUMP-TS複合体安定化→5-FU効果増強（modulation）。FOLFOX/FOLFIRI/CapeOXの根拠。\n\n【専門医試験】作用機序の理解。")
+        ])
+      },
+      lung: {
+        name: "肺癌", icon: "🫁", color: "#7c3aed",
+        questions: build50([
+          q("58歳女性。非喫煙者。Stage IV非小細胞肺癌（腺癌、EGFR exon19欠失、PD-L1 TPS 60%、脳転移なし）。一次治療として最も適切なのはどれか。",
+            ["オシメルチニブ", "ペムブロリズマブ単独", "CBDCA + パクリタキセル + ペムブロリズマブ", "ゲフィチニブ"],
+            0,
+            "【正解】FLAURA試験：EGFR sensitizer mutation（ex19 del/L858R等）陽性NSCLCの一次治療で第3世代EGFR-TKIオシメルチニブが第1/2世代よりPFS/OS優越。現行標準。\n\n【本症例】EGFR ex19 del→オシメルチニブ優先。PD-L1高発現でもドライバー変異陽性では分子標的治療が第一選択。\n\n【誤答】ペムブロリズマブ単独/化学免疫はドライバー変異陰性例。ゲフィチニブはFLAURAでオシメルチニブに劣る。"),
+          q("52歳男性。Stage IV NSCLC（腺癌、ALK融合陽性、PD-L1 TPS 1%）。一次治療として最も適切なのはどれか。",
+            ["アレクチニブ（またはブリガチニブ、ロルラチニブ）", "ペムブロリズマブ単独", "CBDCA + ペメトレキセド", "ゲフィチニブ"],
+            0,
+            "【正解】ALEX試験：ALK融合陽性NSCLC一次治療でアレクチニブがクリゾチニブよりPFS/OS改善。CNS移入も良好。現行標準は第2世代ALK-TKI（アレクチニブ、ブリガチニブ等）。\n\n【原則】ドライバー変異（ALK）陽性では該当TKIが一次治療第一選択。\n\n【誤答】免疫単独/化学療法はALK陽性一次標準ではない。"),
+          q("65歳男性。Stage IV NSCLC（扁平上皮癌、EGFR/ALK/ROS1陰性、PD-L1 TPS 65%、PS 0）。一次治療として最も適切なのはどれか。",
+            ["ペムブロリズマブ単独", "CBDCA + パクリタキセル + ペムブロリズマブ", "ゲフィチニブ", "CBDCA + パクリタキセル"],
+            0,
+            "【正解】KEYNOTE-024：PD-L1 TPS≧50%、EGFR/ALK陰性NSCLC一次治療でペムブロリズマブ単独が化学療法よりPFS/OS改善。\n\n【本症例】TPS 65%・ドライバー陰性→ペムブロリズマブ単独が選択肢。\n\n【誤答】189（化学免疫）はTPS全範囲で有効だがTPS≧50%では024単独も標準。ゲフィチニブはEGFR陽性向け。"),
+          q("62歳男性。限局期小細胞肺癌（cT2N1M0、PS 0）。標準治療として最も適切なのはどれか。",
+            ["シスプラチン + エトポシド + 同期胸部放射線（1日2回分割または1日1回）", "ペムブロリズマブ単独", "オシメルチニブ", "カルボプラチン + ペメトレキセド"],
+            0,
+            "【正解】限局期SCLC（Stage I-III、同側胸水なし）：CBDCA/シスプラチン+エトポシド+胸部放射線（早期開始、TRT 45Gy/1.5Gy bid等）が標準。CONVERT等。\n\n【誤答】SCLCにEGFR-TKI/免疫単独は不適。ペメトレキセドは非小細胞向け。"),
+          q("59歳女性。Stage IV NSCLC（腺癌、KRAS G12C変異、PD-L1 TPS 10%、2レジメン後増悪）。最も適切なのはどれか。",
+            ["ソトラシブ（またはアダグラシブ）", "オシメルチニブ", "ペムブロリズマブ単独", "EP療法"],
+            0,
+            "【正解】CodeBreaK 200：KRAS G12C変異陽性NSCLC既治療後でソトラシブがドセタキセルよりPFS改善。KRAS G12C（≈13% NSCLC）の初の標的治療。\n\n【一次治療】KRAS G12C特異的治療は既治療後が主適応（一次は化学免疫等）。\n\n【誤答】オシメルチニブはEGFR向け。EPはSCLC向け。"),
+          q("55歳男性。Stage III NSCLC（cT3N2M0、非小細胞・腺癌、EGFR/ALK陰性）。化学放射線後CR（進行なし）。PACIFIC試験に基づく治療として最も適切なのはどれか。",
+            ["デュルバルマブ1年間", "ペムブロリズマブ単独（一次）", "オシメルチニブ", "経過観察のみ"],
+            0,
+            "【正解】PACIFIC試験：化学放射線後進行なきStage III NSCLC（不可切除）でデュルバルマブ1年投与がPFS/OS改善。現行標準。\n\n【投与】CRT完了後6週以内開始。\n\n【誤答】一次Stage IV向け治療。オシメルチニブはEGFR陽性向け。"),
+          q("48歳女性。Stage IV NSCLC（腺癌、ROS1融合陽性、脳転移あり）。一次治療として最も適切なのはどれか。",
+            ["ロズリトレクチニブ（またはエントレクチニブ、クリゾチニブ）", "オシメルチニブ", "ペムブロリズマブ単独", "ソトラシブ"],
+            0,
+            "【正解】ROS1融合陽性NSCLC（≈1-2%）：ROS1-TKI（クリゾチニブ、エントレクチニブ、ロズリトレクチニブ等）が一次標準。CNS移入良好な薬剤選択が重要。\n\n【本症例】脳転移→CNS penetrating TKI（ロルラチニブ/エントレクチニブ等）。\n\n【誤答】オシメルチニブはEGFR。ソトラシブはKRAS G12C。"),
+          q("70歳男性。Stage IV NSCLC（扁平上皮癌、空洞性肺病变あり、EGFR/ALK陰性）。ベバシズマブに関する記述で正しいのはどれか。",
+            ["扁平上皮癌・空洞/出血リスクではベバシズマブは禁忌/非推奨", "扁平上皮癌の一次標準", "EGFR変異陽性が必須", "経口投与可能"],
+            0,
+            "【正解】ベバシズマブ（抗VEGF）：非扁平上皮NSCLC（腺癌等）で化学療法併用。扁平上皮癌は肺出血リスク高く禁忌。空洞形成病変でも注意。\n\n【E4599等】腺癌+非空洞でOS延長。\n\n【誤答】扁平上皮癌では使用しない。"),
+          q("54歳男性。Stage IV NSCLC（腺癌、BRAF V600E変異陽性）。一次治療として最も適切なのはどれか。",
+            ["ダブラフェニブ + トラメチニブ", "オシメルチニブ", "ペムブロリズマブ単独", "CBDCA + パクリタキセル"],
+            0,
+            "【正解】BRAF V600E陽性NSCLC（≈2%）：ダブラフェニブ+トラメチニブ（BRAF+MEK阻害）が高いORR。一次/既治療問わず標的治療選択。\n\n【機序】BRAF V600E→MEK阻害併用で耐性遅延。\n\n【誤答】オシメルチニブはEGFR。免疫単独はドライバー陽性では非優先。"),
+          q("63歳女性。Stage IV NSCLC（腺癌、EGFR/ALK/ROS1陰性、PD-L1 TPS 30%、PS 0）。一次治療として最も適切なのはどれか。",
+            ["CBDCA + ペメトレキセド + ペムブロリズマブ", "ペムブロリズマブ単独", "ゲフィチニブ", "CBDCA + パクリタキセル（免疫非併用）"],
+            0,
+            "【正解】KEYNOTE-189：非鳞NSCLC・EGFR/ALK陰性一次治療でCBDCA+ペメトレキセド+ペムブロリズマブがOS改善（TPS問わず）。TPS 1-49%では化学免疫併用が標準。\n\n【024 vs 189】TPS≧50%でも189併用は選択肢。TPS<50%では024単独は不適。\n\n【誤答】ゲフィチニブはEGFR陽性。化学単独は189で劣る。")
+        ], [
+          q("57歳女性。EGFR L858R陽性NSCLC。オシメルチニブ一次治療12ヶ月後増悪、T790M陰性、組織再バイオプシーでC797S変異なし。次レジメンとして最も適切なのはどれか。",
+            ["プラチナ含有化学療法 ± ベバシズマブ（またはアミバンタマブ）", "ゲフィチニブ再投与", "ペムブロリズマブ単独", "ソトラシブ"],
+            0,
+            "【正解】オシメルチニブ耐性：T790M陰性/on-target（C797S等）/off-target（MET増幅等）のメカニズム鑑別が重要。C797S以外の耐性では化学療法±ベバ、またはEGFR ex20/amivantamab等。\n\n【FLAURA2】オシメルチニブ+化学療法も選択肢。\n\n【誤答】第1世代再投与は効果限定的。ソトラシブはKRAS G12C。"),
+          q("50歳男性。Stage IV NSCLC（腺癌、MET exon14 skipping変異陽性）。一次治療として最も適切なのはどれか。",
+            ["カプマチニブ（またはテポチニブ）", "オシメルチニブ", "ペムブロリズマブ単独", "アレクチニブ"],
+            0,
+            "【正解】MET exon14 skipping（≈3-4% NSCLC）：MET-TKI（カプマチニブ、テポチニブ）が高いORR。一次/既治療で標的治療選択。\n\n【GEOMETRY mono-1等】テポチニブ確立。\n\n【誤答】他ドライバー向け薬剤。"),
+          q("46歳女性。Stage IV NSCLC（腺癌、RET融合陽性）。一次治療として最も適切なのはどれか。",
+            ["セルペルカチニブ（またはプラルセチニブ）", "オシメルチニブ", "CBDCA + ペメトレキセド", "ソトラシブ"],
+            0,
+            "【正解】RET融合陽性NSCLC（≈1-2%）：RET-TKI（セルペルカチニブ、プラルセチニブ）がLIBRETTO-001等で高いORR。CNS移入良好。\n\n【一次治療】ドライバー陽性ではRET-TKI優先。"),
+          q("61歳男性。広範期小細胞肺癌（ED-SCLC、PS 0）。IMpower133試験に基づく一次治療として最も適切なのはどれか。",
+            ["カルボプラチン + エトポシド + アテゾリズマブ → アテゾリズマブ維持", "CBDCA + ペメトレキセド + ペムブロリズマブ", "EP療法単独", "オシメルチニブ"],
+            0,
+            "【正解】IMpower133：ED-SCLC一次治療でCBDCA+ET+アテゾリズマブ→アテゾ維持がOS延長。CASPIAN（デュルバルマブ）も同様。\n\n【SCLC】免疫+化学がED-SCLC一次標準。\n\n【誤答】189は非小細胞。EP単独は133/CASPIAN以前の標準。"),
+          q("43歳女性。Stage IB-IIIA NSCLC（腺癌、EGFR ex19 del、R0切除後）。ADAURA試験に基づく補助治療として最も適切なのはどれか。",
+            ["オシメルチニブ3年間", "CBDCA + ビンレルビン", "ペムブロリズマブ1年", "経過観察のみ"],
+            0,
+            "【正解】ADAURA試験：EGFR変異陽性（ex19 del/L858R）Stage IB-IIIA NSCLC切除後、オシメルチニブ3年投与でDFS大幅改善（Stage II-IIIAでOS改善も）。現行標準。\n\n【投与】術後10週-3年。\n\n【誤答】従来の補助化学療法はドライバー陰性例。免疫補助はEGFR陽性では非推奨。"),
+          q("66歳男性。Stage IV NSCLC（扁平上皮癌、EGFR/ALK陰性、PD-L1 TPS 40%、PS 1）。一次治療として最も適切なのはどれか。",
+            ["CBDCA + パクリタキセル + ペムブロリズマブ", "CBDCA + ペメトレキセド + ペムブロリズマブ", "ペムブロリズマブ単独", "ゲフィチニブ"],
+            0,
+            "【正解】KEYNOTE-407：扁平上皮NSCLC一次治療でCBDCA+パクリタキセル+ペムブロリズマブがOS改善。ペメトレキセドは非鳞禁忌のため407レジメン。\n\n【189 vs 407】組織型でペメトレキセド vs パクリタキセル選択。\n\n【誤答】189（ペメトレキセド）は非鳞。024単独はTPS≧50%かつ非鳞/鳞問わずだが407併用も選択。"),
+          q("58歳女性。Stage IV NSCLC（腺癌、PD-L1 TPS 80%、EGFR/ALK陰性、低TMB）。CheckMate 227の知見に関する記述で正しいのはどれか。",
+            ["PD-L1≧1%でニボルマブ+イピリムマブが化学療法よりOS延長（一部サブグループ）", "TMB≧10mut/Mbが唯一の適応", "EGFR陽性でも推奨", "SCLCの一次治療"],
+            0,
+            "【正解】CheckMate 227：PD-L1≧1% NSCLCでニボルマブ+イピリムマブ（dual ICI）が化学療法よりOS改善。TMB≧10はPD-L1<1%サブグループの探索的結果。\n\n【注意】日本ではニボルマブ+イピリムマブの適応は限定的。臨床試験知識として重要。\n\n【誤答】EGFR/ALK陽性は除外。"),
+          q("51歳男性。Stage IV NSCLC（腺癌、EGFR exon20 insertion）。一次治療として最も適切なのはどれか。",
+            ["アミバンタマブ（またはモボセルチニブ）", "オシメルチニブ", "ゲフィチニブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】EGFR exon20 insertion（≈2-3% NSCLC）：従来EGFR-TKI感受性低い。アミバンタマブ（MARIPOSA-2等）、モボセルチニブ（EXCLAIM等）が標的治療。\n\n【誤答】オシメルチニブ/ゲフィチニブはex19 del/L858R向け。第1/3世代TKIはex20 insに効果限定的。"),
+          q("49歳女性。ALK融合陽性NSCLC。アレクチニブ一次治療18ヶ月後増悪。次レジメンとして最も適切なのはどれか。",
+            ["ロルラチニブ", "クリゾチニブ", "ゲフィチニブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】ALK-TKI耐性後：ロルラチニブ（第3世代）は多くのALK耐性変異に有効、CNS移入優秀。第2世代（アレクチニブ/ブリガチニブ）後の標準的选择肢。\n\n【順序】criz→alect/brig→lorlatinibが一般的。\n\n【誤答】クリゾチニブ再投与は効果限定的。"),
+          q("64歳男性。限局期SCLC。化学放射線後CR。PCI（予防的全脳照射）について正しいのはどれか。",
+            ["奏効例にPCI施行で脳転移リスク低減・OS延長（ただし認知機能への影響に注意）", "PCIはED-SCLCのみ", "PCIは原発巣制御目的", "PCIは免疫療法時代に完全不要"],
+            0,
+            "【正解】限局期SCLC化学放射線後CR/PR例：PCI（25Gy/10fr等）で脳転移予防・OS延長（Auperin meta-analysis）。ただし認知機能低下リスクあり、MRI surveillance代替も議論。\n\n【ED-SCLC】奏効後PCIは一部推奨。"),
+          q("56歳男性。Stage IIB NSCLC（非小細胞・腺癌、R0切除、EGFR/ALK陰性）。術後補助化学療法として最も適切なのはどれか。",
+            ["シスプラチン（またはカルボプラチン）+ ビンレルビン（またはペメトレキセド等）", "オシメルチニブ3年", "ペムブロリズマブ1年", "経過観察のみ"],
+            0,
+            "【正解】Stage II-III NSCLC（EGFR/ALK陰性）R0切除後：シスプラチンベース補助化学療法（ANITA、IALT等）でOS改善。Stage IB高リスクも検討。\n\n【ADAURA】EGFR陽性はオシメルチニブ。IMpower010：PD-L1≧1%でアテゾリズマブ補助も選択肢。\n\n【本症例】ドライバー陰性→プラチナベース化学療法。"),
+          q("53歳女性。Stage IV NSCLC（腺癌、EGFR ex19 del、脳転移3個）。一次治療として最も適切なのはどれか。",
+            ["オシメルチニブ（CNS penetrating TKI）", "全脳照射のみ", "ゲフィチニブ", "CBDCA + ペメトレキセド"],
+            0,
+            "【正解】EGFR変異陽性NSCLC脳転移：オシメルチニブはCNS移入良好（FLAURA CNSサブ解析）。TKI先行→必要時SRS/全脳照射が一般的。\n\n【第1世代TKI】CNS移入劣る→オシメルチニブ優先。\n\n【誤答】全脳照射単独は全身制御不十分。"),
+          q("67歳男性。Stage IV NSCLC（腺癌、PD-L1 TPS 5%、EGFR/ALK陰性）。KEYNOTE-042と189の使い分けで正しいのはどれか。",
+            ["TPS 1-49%では189（化学免疫併用）が標準、042単独はTPS≧1%で非鳞に適応あるが189併用が一般的", "TPS 5%で024単独必須", "042はSCLC向け", "189は扁平上皮のみ"],
+            0,
+            "【正解】KEYNOTE-042：TPS≧1%でペムブロリズマブ単独が化学療法非劣性（TPS≧50%で優越）だが、189（化学免疫）のOS利益を考慮しTPS 1-49%では併用が一般的。\n\n【臨床】TPS≧50%でも189/024いずれも選択肢。\n\n【189】非鳞。407は鳞。"),
+          q("45歳女性。NSCLC。ペムブロリズマブ投与中にGrade 2免疫性肺炎疑い。対応として最も適切なのはどれか。",
+            ["ペムブロリズマブ中断+ステロイド（0.5-1mg/kg）、必要時増量", "ペムブロリズマブ継続", "G-CSF投与", "オシメルチニブ追加"],
+            0,
+            "【正解】irAE（免疫性肺炎）：Grade 2でICI中断+ステロイド。Grade 3-4で高用量ステロイド+入院。改善後再開は慎重（再発リスク）。\n\n【鑑別】感染、腫瘍進行、放射線肺炎。\n\n【CT】ground-glass opacity等。"),
+          q("60歳男性。Stage IV非鳞NSCLC。CBDCA+ペメトレキセド+ペムブロリズマブ4サイクル後PR。Maintenance療法として最も適切なのはどれか。",
+            ["ペメトレキセド + ペムブロリズマブ", "ペメトレキセド単独（ペムブロ中止）", "CBDCA + ペメトレキセド継続", "ドセタキセル"],
+            0,
+            "【正解】KEYNOTE-189：導入4サイクル後、ペメトレキセド+ペムブロリズマブ維持が標準（189プロトコル）。プラチナ中止で毒性軽減。\n\n【誤答】免疫中止はOS利益逸失。ドセタキセルは2次治療。"),
+          q("72歳男性。Stage IV NSCLC（腺癌、EGFR/ALK/ROS1/KRAS G12C陰性、PD-L1 TPS 0%、2レジメン後増悪）。最も適切なのはどれか。",
+            ["ドセタキセル（± ラムシルマブ）", "ペムブロリズマブ単独", "オシメルチニブ", "EP療法"],
+            0,
+            "【正解】ドライバー陰性・PD-L1陰性NSCLC 2次治療：ドセタキセル（REVEL試験でラムシルマブ併用OS延長）が標準。3次以降：S-1、ゲフィチニブ再投与等。\n\n【一次】189/407化学免疫。2次以降ドセタキセル。\n\n【誤答】免疫単独はPD-L1 0%で効果低い。"),
+          q("38歳女性。Stage IV NSCLC（NTRK融合陽性）。一次治療として最も適切なのはどれか。",
+            ["ラロトレクチニブ（またはエントレクチニブ）", "オシメルチニブ", "CBDCA + ペメトレキセド", "ソトラシブ"],
+            0,
+            "【正解】NTRK融合陽性固形癌（tumor-agnostic）：ラロトレクチニブ（SCOUT/LOXO-TRK-14001）、エントレクチニブ（STARTRK-2）が高いORR。\n\n【稀少】NTRK融合はNSCLC≈0.2%だが必須検査項目。"),
+          q("55歳男性。Stage IV NSCLC（腺癌、PS 0、寡転移（脳1+肺原発））。治療方針として最も適切なのはどれか。",
+            ["全身治療+原発/転移局所治療（SRS等）を多職種で検討", "原発切除のみ", "緩和照射のみ", "BSCのみ"],
+            0,
+            "【正解】寡転移NSCLC：全身治療（分子標的/免疫/化学）+局所治療（SRS、SABR、原発/転移切除）でOS延長の報告。多職種チームで個別化。\n\n【条件】PS、転移部位数、ドライバー変異。"),
+          q("69歳女性。Stage IV NSCLC（腺癌、HER2 exon20 insertion）。既治療後の治療選択として正しいのはどれか。",
+            ["トラスツズマブ デルクステカン（T-DXd）", "トラスツズマブ + ペルツズマブ", "オシメルチニブ", "ペムブロリズマブ単独"],
+            0,
+            "【正解】HER2 exon20 insertion NSCLC：DESTINY-Lung01/02でT-DXdに高いORR。HER2 IHC 3+またはISH+の既治療後。\n\n【乳癌との違い】HER2 ex20 insは従来HER2-TKI/抗体効果限定的→ADC。"),
+          q("47歳男性。Stage IV NSCLC（腺癌、KRAS G12C変異）。CodeBreaK 200の対象として正しいのはどれか。",
+            ["既存治療後の進行・再発NSCLC", "一次治療の第一選択", "小細胞肺癌", "EGFR ex19 del"],
+            0,
+            "【正解】CodeBreaK 200：KRAS G12C陽性NSCLC既治療後でソトラシブvsドセタキセル。PFS優越。\n\n【一次】KRAS G12C一次は化学免疫等、G12C特異的治療は既治療後が主適応。\n\n【KRAS】G12C以外のKRAS変異は未確立。")
+        ], [
+          q("62歳男性。Stage IV NSCLC（腺癌、EGFR T790M陽性、第1世代EGFR-TKI後増悪）。最も適切なのはどれか。",
+            ["オシメルチニブ", "ゲフィチニブ増量", "ペムブロリズマブ単独", "CBDCA + パクリタキセル"],
+            0,
+            "【正解】T790M陽性（≈50-60% EGFR-TKI耐性）：第3世代EGFR-TKIオシメルチニブがAURA3等で標準。T790Mはゲフィチニブ/エルロチニブのon-target耐性。\n\n【注意】オシメルチニブ一次後T790M陽性は稀（オシメルチニブ自体がT790M阻害）。"),
+          q("59歳女性。ED-SCLC。CASPIAN試験に基づく一次治療として正しいのはどれか。",
+            ["CBDCA + エトポシド + デュルバルマブ → デュルバルマブ維持", "CBDCA + ペメトレキセド + ペムブロリズマブ", "EP療法単独", "オシメルチニブ"],
+            0,
+            "【正解】CASPIAN：ED-SCLC一次でCBDCA+ET+デュルバルマブ→デュルバルマブ維持（またはtriplet+1年デュルバ）でOS延長。IMpower133（アテゾ）と並ぶ標準。\n\n【SCLC】免疫+化学がED-SCLC一次。"),
+          q("54歳男性。Stage IIIA NSCLC（N2、EGFR/ALK陰性）。根治的化学放射線後、PACIFIC試験のデュルバルマブ投与開始時期として正しいのはどれか。",
+            ["化学放射線完了後6週以内", "化学放射線開始前", "1年後", "進行確認後のみ"],
+            0,
+            "【正解】PACIFIC：CRT完了後6週以内にデュルバルマブ10mg/kg q2w（現行固定量1500mg q4w）×12ヶ月。進行なきStage III不可切除NSCLC。\n\n【タイミング】早期開始が重要。"),
+          q("48歳女性。NSCLC。EGFR-TKI投与中の代表的皮膚毒性で正しいのはどれか。",
+            ["痤瘡様発疹・爪囲炎・乾燥", "冷感過敏", "手足症候群", "ブレオマイシン様肺線維症"],
+            0,
+            "【正解】EGFR-TKI（オシメルチニブ等）：痤瘡様発疹、爪囲炎、下痢、肝障害。皮膚毒性は効果のサロゲートとも。\n\n【管理】保湿、外用薬、下痢時ロペラミド。\n\n【誤答】冷感過敏はオキサリプラチン。"),
+          q("65歳男性。Stage IV NSCLC（扁平上皮癌、PD-L1 TPS 55%）。024単独 vs 407併用の選択で正しいのはどれか。",
+            ["いずれも選択肢（407併用はOS延長、024単独は化学毒性回避）", "407は非鳞のみ", "024はSCLCのみ", "TPS 55%では化学療法必須"],
+            0,
+            "【正解】扁平上皮癌TPS≧50%：KEYNOTE-024（ペムブロ単独）も407（化学免疫）も適応。024は化学毒性回避、407はより高いORR/OS利益の可能性。患者因子で選択。\n\n【407】鳞特異的レジメン。"),
+          q("52歳男性。Stage IV NSCLC（腺癌、PD-L1 TPS 90%、STK11/LKB1変異）。免疫療法効果に関する記述で正しいのはどれか。",
+            ["STK11/LKB1変異は免疫療法効果不良の予測因子の一つ", "STK11変異で免疫療法必須優越", "EGFRと同義", "STK11はROS1融合"],
+            0,
+            "【正解】STK11/LKB1（≈20-30% NSCLC、特にKRAS共変異）：免疫チェックポイント阻害薬効果不良の報告。TPS高値でも効果限定的な場合あり。\n\n【専門医試験】secondary biomarkerの理解。\n\n【臨床】化学免疫併用等を検討。"),
+          q("57歳女性。Stage IV NSCLC（腺癌、MET増幅、EGFR T790M陰性、オシメルチニブ後増悪）。次レジメンとして検討されるのはどれか。",
+            ["オシメルチニブ + サボリクリニブ（MET阻害併用）", "ゲフィチニブ", "ペムブロリズマブ単独", "EP療法"],
+            0,
+            "【正解】オシメルチニブ耐性MET増幅（≈15-20%）：MET-TKI（サボリクリニブ、カプマチニブ等）併用がSAVANNAH等で有効。Off-target耐性メカニズム。\n\n【バイオプシー】耐性メカニズムの再検査必須。"),
+          q("44歳男性。Stage IV NSCLC（腺癌、NEUROD1高発現、小細胞/transforming表現型）。治療選択で正しいのはどれか。",
+            ["組織型・分子プロファイルに応じSCLC様治療も含め個別化", "必ずEGFR-TKI", "必ず免疫単独", "NEUROD1は治療選択に無関係"],
+            0,
+            "【正解】NSCLC→SCLC transformation（EGFR-TKI後等）：組織再バイオプシーで小細胞化確認→EP療法+免疫等SCLC様治療。NEUROD1/ASCL1等の神経内分泌分化マーカー。\n\n【専門医】耐性後の組織型変化。"),
+          q("68歳女性。Stage IV NSCLC（PS 2、EGFR/ALK陰性、PD-L1 TPS 20%）。一次治療方針として最も適切なのはどれか。",
+            ["減量CBDCA + ペメトレキセド ± ペムブロリズマブ（個別化）", "FOLFIRINOX", "ペムブロリズマブ単独必須", "BSCのみ（PS 2は必ず）"],
+            0,
+            "【正解】PS 2：化学免疫の適応は個別判断。減量2剤化学療法±免疫、または単剤化学療法。PS 2でも化学療法適応あり得る。\n\n【誤答】PS 2=即BSCではない。FOLFIRINOXは大腸癌。"),
+          q("50歳男性。Stage IV NSCLC（腺癌）。一次治療前の必須分子検査セットとして最も適切なのはどれか。",
+            ["EGFR, ALK, ROS1, BRAF V600E, MET ex14, RET, NTRK, KRAS G12C, PD-L1", "PD-L1のみ", "EGFRのみ", "病理診断のみ"],
+            0,
+            "【正解】NSCLC precision medicine：EGFR（ex19/L858R/T790M/ex20ins）、ALK、ROS1、BRAF V600E、MET ex14、RET、NTRK、KRAS G12C、PD-L1（免疫）、HER2（T-DXd）—一次治療前の包括的検査が必須。\n\n【専門医試験】バイオマーカー駆動治療が核心。"),
+          q("63歳男性。Stage IV NSCLC（腺癌、エトポシド+プラチナ後増悪、組織再検査で小細胞癌成分確認）。最も適切なのはどれか。",
+            ["EP療法（またはEC）± 免疫チェックポイント阻害薬", "オシメルチニブ", "CBDCA + ペメトレキセド", "ベバシズマブ単独"],
+            0,
+            "【正解】NSCLC→SCLC transformation：EP/EC療法が基本。ED-SCLCなら133/CASPIAN（免疫併用）。組織再バイオプシーが診断の鍵。\n\n【背景】EGFR-TKI後の小細胞化≈3-5%。"),
+          q("46歳女性。Stage IV NSCLC（腺癌、PD-L1 TPS 0%、TMB-H≧10mut/Mb）。CheckMate 227のTMBサブグループに関する記述で正しいのはどれか。",
+            ["PD-L1<1%かつTMB≧10でニボルマブ+イピリムマブが探索的に有効", "TMB-Hでペムブロリズマブ単独が一次標準", "TMBはEGFR陽性で必須", "TMBはSCLCのみ"],
+            0,
+            "【正解】CheckMate 227：PD-L1<1%サブグループでTMB≧10mut/Mbの探索的解析でdual ICIが化学療法よりPFS改善。ただしTMB単独バイオマーカーとしての確立は限定的。\n\n【注意】EGFR/ALK陽性はTMB低値が多い。"),
+          q("71歳男性。Stage IV NSCLC（腺癌、骨転移疼痛）。緩和的治療として最も適切なのはどれか。",
+            ["全身治療 + 緩和的放射線（骨転移）", "放射線単独（全身治療なし）", "根治照射", "BSCのみ"],
+            0,
+            "【正解】転移性NSCLC骨転移：全身治療（分子標的/免疫/化学）+緩和的放射線（単回8Gy等）で疼痛コントロール。デノスマブ/ゾレドロン酸も骨修飾剤。\n\n【多 modality】緩和も積極的全身治療と併用。"),
+          q("55歳女性。Stage IV NSCLC（腺癌、クリゾチニブ時代のALK陽性、脳転移再発）。現行標準のALK-TKIとして最も適切なのはどれか。",
+            ["ロルラチニブ（またはブリガチニブ）", "クリゾチニブ継続", "ゲフィチニブ", "ドセタキセル"],
+            0,
+            "【正解】ALK陽性CNS再発：第2/3世代ALK-TKI（ロルラチニブ、ブリガチニブ、アレクチニブ）がCNS移入優秀。クリゾチニブはCNS移入限定的。\n\n【CROWN】ロルラチニブ一次でPFS優越。"),
+          q("58歳男性。Stage IV NSCLC（腺癌、免疫チェックポイント阻害薬投与中、pseudo-progression疑い）。対応として最も適切なのはどれか。",
+            ["臨床安定なら短期フォロー（4-8週）後再評価", "即中止", "2剤目免疫追加", "オシメルチニブ開始"],
+            0,
+            "【正解】Pseudo-progression：ICI投与後一時的腫瘤増大→その後縮小。臨床症状安定ならiRECISTに基づき短期フォロー。真の進行と鑑別。\n\n【hyperprogression】急速増悪は別概念。"),
+          q("49歳男性。Stage IV NSCLC（腺癌、MARIPOSA試験対象）。一次治療として検討されるのはどれか。",
+            ["オシメルチニブ + 化学療法（またはアミバンタマブ + ラズベリルマブ）", "ゲフィチニブ単独", "ペムブロリズマブ単独", "EP療法"],
+            0,
+            "【正解】MARIPOSA：EGFR変異陽性（ex19 del/L858R）一次治療でオシメルチニブ+化学療法（またはアミバンタマブ+ラズベリルマブ）がオシメルチニブ単独よりPFS改善。耐性遅延が目的。\n\n【FLAURA2】同様にオシメルチニブ+化学療法。"),
+          q("66歳女性。Stage IV NSCLC（腺癌、ドライバー陰性、4サイクル化学免疫後PR）。RECIST評価で部分奏効（PR）の基準として正しいのはどれか。",
+            ["靶病変径和がベースライン比30%以上減少", "50%以上減少", "20%以上減少", "完全消失のみ"],
+            0,
+            "【正解】RECIST 1.1：PR=靶病変径和≧30%減少（PD基準未満）。CR=全靶病変消失。SD=PR/PD基準未満。\n\n【免疫療法】iRECIST/iRECIST 1.1も参照。"),
+          q("53歳男性。Stage IV NSCLC（腺癌、ペムブロリズマブ投与中、irAE甲状腺機能亢進→その後低減）。管理として正しいのはどれか。",
+            ["甲状腺機能定期モニタリング、低減期はレボチロキシン補充", "ペムブロリズマブ永久中止", "甲状腺機能異常はirAEに含まれない", "G-CSF投与"],
+            0,
+            "【正解】ICI甲状腺炎：無症状でTSH異常→一過性亢進→永久低減（甲状腺機能低下症）のパターン多い。レボチロキシン補充でペムブロリズマブ継続可能な場合も。\n\n【irAE】最も常见なirAEの一つ。"),
+          q("42歳女性。Stage IV NSCLC（腺癌、妊娠可能性）。EGFR ex19 del。治療方針として最も適切なのはどれか。",
+            ["妊娠回避/確認の上、オシメルチニブ（妊娠中は禁忌、計画妊娠時は中断）", "EP療法", "放射線単独", "免疫チェックポイント阻害薬（妊娠中安全）"],
+            0,
+            "【正解】EGFR-TKI・ICIは妊娠中禁忌（催奇形性）。育齢期女性は避妊指導。オシメルチニブは最も有効な治療。\n\n【専門医】特殊状況での治療選択。"),
+          q("60歳男性。Stage IV NSCLC（腺癌、IMpower010試験対象）。術後補助として正しいのはどれか。",
+            ["Stage II-IIIA R0切除後、PD-L1 TC≧1%（または≧50%）でアテゾリズマブ補助", "EGFR陽性全例にオシメルチニブ", "SCLCにアテゾリズマブ", "術後補助免疫は確立していない"],
+            0,
+            "【正解】IMpower010：Stage II-IIIA NSCLC R0切除後、シスプラチン補助後、PD-L1 TC≧1%（IB-IIIA）でアテゾリズマブ補助がDFS改善。EGFR/ALK陽性は除外。\n\n【ADAURA】EGFR陽性はオシメルチニブ。")
+        ])
+      },
+      breast: {
+        name: "乳癌", icon: "🎀", color: "#db2777",
+        questions: build50([
+          q("52歳女性。HER2陽性進行乳癌（未治療、PS 0、転移：肝・骨）。一次治療として最も適切なのはどれか。",
+            ["トラスツズマブ + ペルツズマブ + ドセタキセル", "トラスツズマブ + パクリタキセル単独", "T-DM1", "タモキシフェン + レトロゾール"],
+            0,
+            "【正解】CLEOPATRA試験により、未治療HER2陽性進行乳癌の一次治療はTHP療法（トラスツズマブ+ペルツズマブ+タキサン）が標準。OS/PFSともにトラスツズマブ+ドセタキセルより優越。\n\n【本症例】PS良好・未治療HER2陽性進行例でTHPが最適。\n\n【誤答】トラスツズマブ+PTXはCLEOPATRA以前の標準だが現行ではTHPが優先。T-DM1はEMILIA試験でトラスツズマブ含むレジメン後の二次治療。内分泌療法はHR陽性例でもHER2陽性進行では化学免疫療法が優先。"),
+          q("48歳女性。HER2陽性進行乳癌。THP療法6サイクル後PR、維持療法への移行として最も適切なのはどれか。",
+            ["トラスツズマブ + ペルツズマブ維持", "ペルツズマブ単独", "ドセタキセル単独維持", "T-DM1へ即切替"],
+            0,
+            "【正解】CLEOPATRA試験では化学療法終了後もトラスツズマブ+ペルツズマブ維持療法を継続しOS延長が示された。両抗体の併用維持が標準。\n\n【誤答】ペルツズマブ単独は根拠不十分。タキサン単独維持は毒性持続。T-DM1は二次治療（EMILIA）。"),
+          q("55歳女性。HER2陽性進行乳癌。トラスツズマブ+ペルツズマブ+パクリタキセル2レジメン後に増悪。次レジメンとして最も適切なのはどれか。",
+            ["トラスツズマブ エムタンシン（T-DM1）", "THP再投与", "タモキシフェン", "ペムブロリズマブ単独"],
+            0,
+            "【正解】EMILIA試験により、トラスツズマブとタキサンを含むレジメン後に増悪したHER2陽性進行乳癌にT-DM1が標準的二次治療。ラピチニブ+カペシタビンよりPFS/OS優越。\n\n【誤答】THP再投与は原則不可。内分泌療法はHER2陽性進行では非優先。ペムブロリズマブ単独はTNBC/MSI-H等の適応。"),
+          q("58歳女性。HR陽性HER2陰性進行乳癌（閉経後、未治療、転移：骨のみ）。一次治療として最も適切なのはどれか。",
+            ["アロマターゼ阻害薬 + CDK4/6阻害薬（例：レトロゾール + リボシクリブ）", "フルベストラント単独", "AC-T療法", "オラパリブ単独"],
+            0,
+            "【正解】MONALEESA-2/PALOMA-2/MONARCH-3等の試験により、閉経後HR陽性HER2陰性進行乳癌の一次治療はAI+CDK4/6阻害薬が標準。骨転移のみの低病勢でも内分泌+CDK4/6iが推奨。\n\n【誤答】フルベストラント単独はAI/CDK4/6i後。AC-Tは化学療法適応例（高病勢・内臓危象）。オラパリブはBRCA変異陽性例（OlympiAD）。"),
+          q("45歳女性。TNBC（ER-/PR-/HER2-）、PD-L1 CPS=12、未治療進行乳癌（転移：肺）。一次治療として最も適切なのはどれか。",
+            ["ペムブロリズマブ + ナブパクリタキセル", "AC-T療法", "タモキシフェン", "トラスツズマブ + ペルツズマブ"],
+            0,
+            "【正解】KEYNOTE-355試験により、PD-L1 CPS≧10のTNBC進行例でペムブロリズマブ+化学療法（ナブ-PTX等）が一次治療として認められた。CPS≧10でPFS改善。\n\n【誤答】AC-Tは早期/新補助で用いるが進行TNBC一次では免疫併用がCPS≧10で優先。内分泌療法・HER2標的はTNBCには不適。"),
+          q("50歳女性。HR陽性HER2低発現（IHC 1+）進行乳癌。1-2レジメン後に増悪。次レジメンとして最も適切なのはどれか。",
+            ["トラスツズマブ デルクステカン（T-DXd）", "トラスツズマブ + ペルツズマブ", "T-DM1", "リツキシマブ + CHOP"],
+            0,
+            "【正解】DESTINY-Breast04試験により、HER2低発現（IHC 1+またはIHC 2+/ISH陰性）HR陽性またはTNBCの進行乳癌（1-2レジメン後）にT-DXdが適応。従来HER2陰性とされていた群への画期的治療。\n\n【誤答】THP/T-DM1はHER2陽性（IHC 3+またはIHC 2+/ISH陽性）適応。R-CHOPはリンパ腫治療。"),
+          q("42歳女性。BRCA1変異陽性、HER2陰性進行乳癌。2レジメン（AC→パクリタキセル）後に増悪。次レジメンとして最も適切なのはどれか。",
+            ["オラパリブ", "タモキシフェン", "トラスツズマブ", "エベロリムス + エキセメスタン"],
+            0,
+            "【正解】OlympiAD試験により、gBRCA変異陽性HER2陰性進行乳癌で2-3レジメン以内に増悪した場合、オラパリブ（PARP阻害薬）が標準的選択肢。化学療法よりPFS延長。\n\n【EMBRACA】タラゾパリブも同適応。\n\n【誤答】内分泌療法は既に2レジメン後。エベロリムス+AI（BOLERO-2）はAI治療中進行例。"),
+          q("38歳女性。Stage IIA（T2N0M0）TNBC、BRCA1変異陽性。術後補助療法として最も適切なのはどれか。",
+            ["AC-T療法 ± オラパリブ（1年）", "タモキシフェン5年", "トラスツズマブ1年", "AI 5年"],
+            0,
+            "【正解】TNBCの標準補助療法はアントラサイクリン+タキサン（AC-T）。BRCA変異陽性早期TNBCではOlympiA試験により1-3レジメン後にオラパリブ1年投与でDFS改善が示され、高リスク例で追加選択肢。\n\n【誤答】タモキシフェン/AIはHR陽性例。トラスツズマブはHER2陽性例。"),
+          q("60歳女性。HER2陽性早期乳癌（Stage II、pT2N1M0）。術後補助療法で正しいのはどれか。",
+            ["AC-T + トラスツズマブ1年（±ペルツズマブ：高リスク例）", "タモキシフェン5年のみ", "AI 5年", "ペムブロリズマブ1年"],
+            0,
+            "【正解】HER2陽性早期乳癌の標準は化学療法（AC-T等）+トラスツズマブ1年（APHINITY試験：高リスク例でペルツズマブ追加のDFS改善）。\n\n【注意】トラスツズマブとアントラサイクリン同時併用は心毒性リスク高く、順序を分ける。\n\n【誤答】内分泌療法はHR陽性併用例で追加。ICIはTNBC/高リスク例。"),
+          q("56歳女性。HER2陽性進行乳癌。THP療法中、LVEF 48%（ベースライン58%）。対応として最も適切なのはどれか。",
+            ["トラスツズマブ・ペルツズマブ中断、心機能回復後に再開可否を検討", "THP全剤継続", "T-DXdへ即切替", "ドキソルビシン追加"],
+            0,
+            "【正解】HER2標的治療（トラスツズマブ/ペルツズマブ/T-DM1/T-DXd）関連心毒性ではLVEF≧10%低下で中断が原則。回復後に再開検討。≧16%低下または症状性心不全では永久中止。\n\n【誤答】48%（≧10%低下）は継続不適切。T-DXdも心毒性リスクあり。アントラサイクリンは相加的心毒性。")
+        ], [
+          q("HER2陽性進行乳癌。CLEOPATRA試験の主要結果として正しいのはどれか。",
+            ["THP療法がトラスツズマブ+ドセタキセルよりOS延長", "T-DM1が一次治療として最良", "ペルツズマブ単独が標準", "ラピチニブ+カペシタビンが最良"],
+            0,
+            "【正解】CLEOPATRA試験：未治療HER2陽性進行乳癌でTHP vs TH+ドセタキセル。THP群でPFS/OS有意延長。8年OS約57% vs 44%。\n\n【誤答】T-DM1はEMILIA（二次治療）。ラピチニブ+カペシタビンはEMILIAでT-DM1より劣る。"),
+          q("EMILIA試験でT-DM1が比較対照としたレジメンはどれか。",
+            ["ラピチニブ + カペシタビン", "THP療法", "AC-T", "フルベストラント + パルボシクリブ"],
+            0,
+            "【正解】EMILIA試験：トラスツズマブ+タキサン後増悪HER2陽性進行乳癌でT-DM1 vs ラピチニブ+カペシタビン。T-DM1群でPFS/OS改善。\n\n【T-DM1】トラスツズマブ+DM1（マイタンシン誘導体）のADC。"),
+          q("DESTINY-Breast04試験の対象患者として正しいのはどれか。",
+            ["HER2低発現（IHC 1+またはIHC 2+/ISH陰性）進行乳癌", "HER2陽性（IHC 3+）早期乳癌のみ", "BRCA変異陽性のみ", "HR陽性早期乳癌のみ"],
+            0,
+            "【正解】DESTINY-Breast04：HER2低発現進行乳癌（HR陽性またはTNBC、1-2レジメン後）でT-DXd vs 医師選択化学療法。PFS/OS改善。\n\n【HER2低発現】従来HER2陰性カテゴリーに含まれるIHC 1+、IHC 2+/ISH陰性。"),
+          q("KEYNOTE-355試験でペムブロリズマブ+化学療法の利益が示されたTNBCの条件はどれか。",
+            ["PD-L1 CPS≧10", "PD-L1 CPS≧1", "すべてのTNBC", "BRCA変異陽性のみ"],
+            0,
+            "【正解】KEYNOTE-355：未治療TNBC進行例でペムブロリズマブ+化学療法 vs プラセボ+化学療法。CPS≧10でPFS改善（主要解析）。CPS 1-9では統計学的有意差なし。\n\n【臨床】CPS≧10が免疫併用のカットオフ。"),
+          q("OlympiAD試験の対象患者として正しいのはどれか。",
+            ["gBRCA変異陽性HER2陰性進行乳癌（≦3レジメン）", "すべてのTNBC", "HER2陽性進行乳癌", "HR陽性早期乳癌"],
+            0,
+            "【正解】OlympiAD：gBRCA1/2変異陽性HER2陰性進行乳癌（2-3レジメン以内）でオラパリブ vs 医師選択化学療法。PFS改善。\n\n【PARP阻害】BRCA変異→HR修復欠損→合成致死。"),
+          q("MONALEESA-2試験で評価されたレジメンはどれか。",
+            ["リボシクリブ + レトロゾール", "パルボシクリブ + フルベストラント", "アベマシクリブ + エキセメスタン", "エベロリムス + エキセメスタン"],
+            0,
+            "【正解】MONALEESA-2：閉経後HR陽性HER2陰性未治療進行乳癌でリボシクリブ+レトロゾール vs レトロゾール単独。PFS大幅延長。\n\n【CDK4/6i】パルボシクリブ（PALOMA）、アベマシクリブ（MONARCH）も同適応。"),
+          q("BOLERO-2試験で評価されたレジメンはどれか。",
+            ["エベロリムス + エキセメスタン", "リボシクリブ + レトロゾール", "オラパリブ単独", "T-DXd"],
+            0,
+            "【正解】BOLERO-2：AI治療中に進行した閉経後HR陽性HER2陰性進行乳癌でエベロリムス+エキセメスタン vs エキセメスタン単独。PFS改善。\n\n【mTOR阻害】エベロリムスはmTORC1阻害薬。"),
+          q("TNBC進行例。2レジメン以上後に増悪。ASCENT試験に基づく治療選択はどれか。",
+            ["サキュズマブ ゴイテカン（Trop-2 ADC）", "T-DM1", "THP療法", "タモキシフェン"],
+            0,
+            "【正解】ASCENT試験：2レジメン以上後のTNBC進行例（脳転移除外等）でサキュズマブ ゴイテカン vs 医師選択化学療法。PFS/OS改善。\n\n【Trop-2 ADC】Trop-2標的+SN-38（トポイソメラーゼI阻害）。"),
+          q("ペルツズマブの作用機序として正しいのはどれか。",
+            ["HER2のダイマー化（heterodimerization）阻害", "HER2受容体の内在化促進（トラスツズマブと同じ）", "HER2チロシンキナーゼ直接阻害", "EGFR阻害"],
+            0,
+            "【正解】ペルツズマブはHER2のextracellular dimerization（HER2-HER3等）を阻害し、PI3K/AKT経路を遮断。トラスツズマブ（HER2内在化）と相補的。\n\n【THP】両抗体併用でHER2シグナル完全遮断。"),
+          q("T-DXd（トラスツズマブ デルクステカン）の構成として正しいのはどれか。",
+            ["HER2抗体 + トポイソメラーゼI阻害薬（デルクステカン）", "HER2抗体 + マイタンシン（DM1）", "Trop-2抗体 + SN-38", "CD30抗体 + MMAE"],
+            0,
+            "【正解】T-DXdはHER2標的ADC。ペイロードはトポイソメラーゼI阻害薬デルクステカン。bystander effect（近傍細胞への効果）が特徴。\n\n【T-DM1】マイタンシン誘導体DM1。Trodelvy：Trop-2+SN-38。"),
+          q("CDK4/6阻害薬の代表的副作用で最も頻度が高いのはどれか。",
+            ["好中球減少", "間質性肺疾患", "心筋症", "冷感過敏"],
+            0,
+            "【正解】CDK4/6阻害薬（パルボシクリブ/リボシクリブ/アベマシクリブ）の共通副作用：好中球減少（≧3グレードで30-60%）、疲労、下痢、QT延長（リボシクリブ）。\n\n【管理】好中球減少時は減量・休薬。"),
+          q("HER2陽性早期乳癌でトラスツズマブとアントラサイクリン同時併用が推奨されない理由はどれか。",
+            ["相加的心毒性（心筋症）リスク", "効果が減弱する", "薬物相互作用でトラスツズマブが無効化", "保険適用外のみ"],
+            0,
+            "【正解】トラスツズマブとアントラサイクリン（ドキソルビシン等）の同時併用は心毒性リスクが相加的に増加。BCIRG-006等ではAC→タキサン+トラスツズマブの順序が用いられる。\n\n【APHINITY】ペルツズマブも心毒性モニタリング必要。"),
+          q("乳癌のホルモン受容体陽性判定基準（ASCO/CAP 2020）で正しいのはどれか。",
+            ["ERまたはPR≧1%の腫瘍細胞で陽性", "ER≧10%必須", "PR≧50%必須", "ER/PR両方≧1%必須"],
+            0,
+            "【正解】ASCO/CAP 2020ガイドライン：ERまたはPR≧1%でホルモン受容体陽性。1-10%は低陽性（biological behavior異なる）。\n\n【臨床】≧1%で内分泌療法の適応検討。"),
+          q("HER2判定。IHC 3+の場合の正しい記述はどれか。",
+            ["FISH/ISH不要でHER2陽性", "FISH必須", "HER2低発現", "HER2陰性"],
+            0,
+            "【正解】ASCO/CAP（乳癌）：IHC 3+はFISH不要でHER2陽性。IHC 2+はISH追加。IHC 0-1+は陰性（0/1+はHER2低発現の一部を含む新分類あり）。\n\n【DESTINY-Breast04】IHC 0はHER2超低発現として別試験中。"),
+          q("早期乳癌のAC-T療法の投与順序として正しいのはどれか。",
+            ["ドキソルビシン+シクロホスファミド（4サイクル）→タキサン（4サイクル）", "タキサン→AC", "同時併用", "ACのみ"],
+            0,
+            "【正解】AC-T：アントラサイクリン（AC 4サイクル/q3w）→タキサン（パクリタキセル週1/q4wまたはドセタキセルq3w）。HER2陽性ではタキサン+トラスツズマブ併用。\n\n【EBCTCG】アントラサイクリン+タキサンでDFS/OS改善。"),
+          q("フルベストラントの作用機序として正しいのはどれか。",
+            ["ERダウンレギュレーション（純粋ER拮抗薬）", "SERM", "アロマターゼ阻害", "GnRH agonist"],
+            0,
+            "【正解】フルベストラントはERに結合し受容体を分解・ダウンレギュレーション（pure anti-estrogen）。SERM（タモキシフェン）とは異なる。\n\n【FALCON】未治療進行例でAIより非劣（一部サブグループで優越）。"),
+          q("乳癌骨転移管理。ZOL/MARQUEZ試験に基づくデノスマブとゾレドロン酸の比較で正しいのはどれか。",
+            ["骨関連事象（SRE）予防効果は非劣、腎毒性はデノスマブが低い傾向", "デノスマブは無効", "ゾレドロン酸のみ推奨", "両剤併用必須"],
+            0,
+            "【正解】ZOL/MARQUEZ：デノスマブ（RANKL抗体）vs ゾレドロン酸（ビスホスホネート）でSRE予防効果非劣。デノスマブは皮下投与・腎機能障害例でも使用可能（腎機能モニタリング必要）。\n\n【注意】両剤とも顎骨壊死リスク。"),
+          q("T-DXdの投与中に呼吸困難・咳嗽が出現。最も疑うべき副作用はどれか。",
+            ["間質性肺疾患（ILD）", "心筋症", "冷感過敏", "好中球減少"],
+            0,
+            "【正解】T-DXdの重篤な副作用としてILD/肺炎が知られる（全Grade≈10-15%、Grade≧3で1-2%）。呼吸器症状出現時は投与中断・画像評価・ステロイド投与検討。\n\n【DESTINY試験】ILD管理プロトコールが重要。"),
+          q("閉経前HR陽性HER2陰性進行乳癌の一次内分泌療法で正しいのはどれか。",
+            ["オフアブデンマブ（GnRH agonist）+ AI/タモキシフェン ± CDK4/6i", "AI単独", "タモキシフェン単独（閉経前では不適切な場合あり）", "フルベストラント単独"],
+            0,
+            "【正解】閉経前HR陽性進行乳癌ではGnRH agonist（オフアブデンマブ等）で人工閉経を作りAI+CDK4/6iが標準。MONALEESA-7でリボシクリブ+内分泌療法の有効性。\n\n【誤答】閉経前にAI単独は適切でない（卵巣機能抑制必要）。"),
+          q("OlympiA試験の結果として正しいのはどれか。",
+            ["BRCA変異陽性早期乳癌/TNBC高リスク例でオラパリブ1年投与によりDFS改善", "進行乳癌一次治療", "HER2陽性例のみ", "PARP阻害薬は早期乳癌で無効"],
+            0,
+            "【正解】OlympiA：gBRCA1/2変異陽性早期乳癌（高リスク：TNBC Stage≧2、またはHR陽性でリンパ節陽性等）で標準治療後オラパリブ1年 vs プラセボ。DFS・遠隔無再発生存改善。\n\n【適応】BRCA変異陽性早期高リスク例の補助療法。")
+        ], [
+          q("HER2陽性進行乳癌。脳転移を認める。一次治療の選択として正しいのはどれか。",
+            ["THP療法（全身療法）± 脳転移に対する放射線", "タモキシフェンのみ", "BSCのみ", "リツキシマブ + CHOP"],
+            0,
+            "【正解】HER2陽性乳癌の脳転移は頻度が高い。CLEOPATRA等でTHPはCNS転移例でも有効性示唆。症候性脳転移には全脳照射/SRS併用。T-DXdはCNS転移例でも有効性データあり（DESTINY-Breast03等）。\n\n【誤答】内分泌療法はHER2陽性進行では非優先。"),
+          q("DESTINY-Breast03試験の結果として正しいのはどれか。",
+            ["T-DXdがT-DM1よりPFS優越（HER2陽性2レジメン後）", "T-DM1がT-DXdより優越", "一次治療の比較", "HER2低発現の比較"],
+            0,
+            "【正解】DESTINY-Breast03：HER2陽性進行乳癌（トラスツズマブ含む1レジメン後）でT-DXd vs T-DM1。T-DXd群でPFS大幅改善（HR≈0.28）。T-DM1からT-DXdへの標準シフト。\n\n【EMILIA後】T-DM1二次治療後の三次治療としてT-DXd。"),
+          q("KATHERINE試験に基づく新補助後の補助療法で正しいのはどれか。",
+            ["非pCR例にT-DM1 1年投与", "pCR例にT-DM1", "すべての例にTHP", "タモキシフェンのみ"],
+            0,
+            "【正解】KATHERINE：HER2陽性早期乳癌で新補助化学療法+トラスツズマブ後、非pCR例にT-DM1 vs トラスツズマブ継続。T-DM1群で侵襲性再発リスク減少。\n\n【pCR】pathological CR例はトラスツズマブ継続。"),
+          q("APHINITY試験で評価されたのはどれか。",
+            ["HER2陽性早期乳癌の補助療法：AC-T+トラスツズマブ±ペルツズマブ", "進行乳癌一次治療", "TNBC新補助", "BRCA変異陽性例"],
+            0,
+            "【正解】APHINITY：HER2陽性早期乳癌（リンパ節陽性または高リスクリンパ節陰性）で化学療法+トラスツズマブ±ペルツズマブ。リンパ節陽性サブグループでDFS改善。\n\n【高リスク】リンパ節陽性例でペルツズマブ追加検討。"),
+          q("CREATE-X試験の結果として正しいのはどれか。",
+            ["TNBC/HER2陽性新補助後非pCR例にカペシタビン8サイクルでDFS改善", "すべての早期乳癌", "HR陽性例のみ", "カペシタビンは無効"],
+            0,
+            "【正解】CREATE-X：TNBC/HER2陽性早期乳癌で新補助後非pCR例にカペシタビン8サイクル追加 vs 非追加。DFS・OS改善（特にTNBC）。\n\n【非pCR】残存腫瘍例への追加化学療法。"),
+          q("RxPONDER試験の結果として正しいのはどれか。",
+            ["HR陽性/HER2陰性、1-3個リンパ節転移、21遺伝子RS≦25の閉経後例で化学療法省略可能", "すべての例で化学療法必須", "TNBCの試験", "HER2陽性例"],
+            0,
+            "【正解】RxPONDER：HR+/HER2-、1-3リンパ節陽性、21遺伝子RS≦25の閉経後早期乳癌で内分泌療法±化学療法。化学療法追加のDFS利益なし（閉経後）。\n\n【TAILORx】リンパ節陰性例。21遺伝子アッセイで治療個別化。"),
+          q("TAILORx試験の結果として正しいのはどれか。",
+            ["HR陽性/HER2陰性、リンパ節陰性、21遺伝子RS中間群（11-25）で内分泌療法単独と化学療法+内分泌療法の成績同等", "すべて化学療法必須", "RS高値でも化学療法不要", "TNBCの試験"],
+            0,
+            "【正解】TAILORx：HR+/HER2-、リンパ節陰性、21遺伝子RS 11-25（中間リスク）で内分泌単独 vs 化学+内分泌。全体で非劣だが、RS≧26または≦50歳では化学療法利益あり。\n\n【21遺伝子】Oncotype DX。"),
+          q("乳癌新補助化学療法の目的として正しいのはどれか。",
+            ["病期降下（downstaging）・pCR率向上・術後病理情報取得", "遠隔転移の完全治癒保証", "放射線不要化", "内分泌療法代替"],
+            0,
+            "【正解】新補助化学療法：切除可能/境界切除可能早期乳癌で腫瘍縮小、リンパ節転移評価、非pCR例の予後情報（KATHERINE/CREATE-X等の治療選択）。TNBC/HER2陽性でpCR率が予後と強く関連。\n\n【NeoSphere等】HER2陽性新補助でTHP。"),
+          q("ラピチニブの作用機序と主な適応はどれか。",
+            ["HER1/HER2チロシンキナーゼ阻害 — HER2陽性進行乳癌（EMILIA前の選択肢）", "HER2抗体", "CDK4/6阻害", "PARP阻害"],
+            0,
+            "【正解】ラピチニブは経口HER1/HER2-TKI。EMILIA試験以前はトラスツズマブ後のラピチニブ+カペシタビンが用いられたが、T-DM1/T-DXdにより後方へ。\n\n【CEREBEL】ラピチニブ+カペシタビン vs TH+カペシタビン。"),
+          q("エベロリムスの作用機序はどれか。",
+            ["mTORC1阻害", "CDK4/6阻害", "PARP阻害", "HER2阻害"],
+            0,
+            "【正解】エベロリムスはmTORC1阻害薬。BOLERO-2でAI治療中進行HR+乳癌に有効。副作用：口内炎、非感染性肺炎、高血糖、疲労。\n\n【耐性】AI耐性機序の一つとしてPI3K/AKT/mTOR経路活性化。"),
+          q("タモキシフェンの推奨投与期間（ATLAS/aTTom試験）として正しいのはどれか。",
+            ["5年から10年への延長で再発リスク減少", "1年で十分", "6ヶ月", "生涯投与"],
+            0,
+            "【正解】ATLAS/aTTom：HR陽性早期乳癌でタモキシフェン5年後、さらに5年延長（計10年）vs 停止。延長群で乳癌再発・対側乳癌リスク減少（特に5-14年目）。\n\n【副作用】延長で子宮内膜癌・血栓リスク増加に注意。"),
+          q("アロマターゼ阻害薬（AI）の適応患者として正しいのはどれか。",
+            ["閉経後（またはGnRH agonistによる人工閉経後）HR陽性乳癌", "閉経前AI単独", "HER2陽性のみ", "TNBC"],
+            0,
+            "【正解】AI（レトロゾール、アナストロゾール、エキセメスタン）は芳香化酵素阻害→エストロゲン合成抑制。閉経後（卵巣機能停止後）に使用。閉経前はGnRH agonist併用。\n\n【ATAC/ BIG 1-98】AI vs タモキシフェンの有効性。"),
+          q("ドキソルビシンの生涯最大累積投与量の目安として正しいのはどれか。",
+            ["450-550 mg/m²（心毒性リスク）", "無制限", "100 mg/m²", "1000 mg/m²"],
+            0,
+            "【正解】アントラサイクリン（ドキソルビシン）は累積用量依存性心筋症。450-550 mg/m²が一般的上限。トラスツズマブ併用歴・心疾患リスクでより低い閾値。\n\n【モニタリング】投与前後LVEF測定。"),
+          q("パクリタキセルとドセタキセルの投与スケジュールの違いで正しいのはどれか。",
+            ["パクリタキセル：週1/q3-4wまたはq3w — ドセタキセル：q3w（3週毎）", "両剤とも週1のみ", "両剤とも経口", "ドセタキセルは週1/q4wが標準"],
+            0,
+            "【正解】パクリタキセル：80mg/m²週1/q4w（乳癌標準）または175mg/m² q3w。ドセタキセル：75-100mg/m² q3w。CLEOPATRAではドセタキセル75mg/m² q3w。\n\n【副作用】両剤とも末梢神経障害、体液貯留（ドセタキセル）。"),
+          q("ナブパクリタキセルの特徴として正しいのはどれか。",
+            ["アルブミン結合型パクリタキセル（溶媒不使用→過敏反応リスク低減）", "経口タキサン", "ドセタキセルのプロドラッグ", "抗HER2抗体"],
+            0,
+            "【正解】ナブ-PTX（Abraxane）はアルブミン結合型パクリタキセル。クレモホール EL不使用→過敏反応低減。KEYNOTE-355等TNBC試験で使用。\n\n【投与】260mg/m² q3w（TNBC）。"),
+          q("乳癌のTNBCサブタイプ分類（Lehmann等）でBRCAness/Basal-likeに関連するのはどれか。",
+            ["Basal-like 1/2、免疫調節型（IM）", "Luminal A", "Luminal B", "HER2-enriched"],
+            0,
+            "【正解】TNBC分子サブタイプ：BL1/BL2（basal-like）、IM（免疫調節）、M（間質）、LAR（リンパアンドロゲン受容体）、MES（間葉系）。BRCA変異/TNBCはbasal-likeが多くPARP阻害薬感受性。\n\n【臨床】サブタイプ別治療開発中。"),
+          q("ペムブロリズマブ+化学療法投与中TNBC患者。Grade 3免疫性大腸炎の対応として正しいのはどれか。",
+            ["ペムブロリズマブ中断 + ステロイド（プレドニゾロン1-2mg/kg）", "ペムブロリズマブ継続", "G-CSF投与", "タキサン増量"],
+            0,
+            "【正解】Grade 3-4 irAE（大腸炎）ではICI中断/中止+ステロイド1-2mg/kg/日。改善不十分時インフリキシマブ追加。KEYNOTE-355等TNBC免疫療法でもirAE管理は共通。\n\n【モニタリング】下痢・血便に注意。"),
+          q("乳癌患者。AC-T新補助後non-pCR、Triple-negative。CREATE-Xに基づく追加治療はどれか。",
+            ["カペシタビン 650mg/m² bid 第1-14日/q3w × 8サイクル", "タモキシフェン5年", "トラスツズマブ1年", "オラパリブ1年（BRCA陰性）"],
+            0,
+            "【正解】CREATE-X：TNBC/HER2+新補助後non-pCR例にカペシタビン8サイクル追加でDFS/OS改善。650mg/m² bid d1-14/q3w。\n\n【OlympiA】BRCA変異陽性non-pCR/TNBC高リスク例はオラパリブも選択。"),
+          q("乳癌の遺伝子パネル検査（BRCA1/2等）の適応として正しいのはどれか。",
+            ["TNBC≦60歳、卵巣癌既往、強い家族歴、若年発症等", "HER2陽性のみ", "すべてのStage 0", "検査不要"],
+            0,
+            "【正解】NCCN/日本乳癌学会：TNBC≦60歳、すべての卵巣癌、若年乳癌、三世代家族歴、男性乳癌等でgermline BRCA1/2検査推奨。結果はOlympiAD/OlympiA/TALAPRO等の治療選択に影響。\n\n【HRR】PALB2等もPARP阻害感受性。"),
+          q("乳癌進行例。PS 3、多臓器転移。治療方針として最も適切なのはどれか。",
+            ["BSC中心、化学療法は慎重判断（通常非推奨）", "THP標準量で開始", "AC-T 8サイクル", "高用量MTX"],
+            0,
+            "【正解】PS 3-4では化学療法の毒性リスクが利益を上回ることが多く、BSC（症状緩和・QOL）中心。PS 0-2で積極的治療適応検討。\n\n【緩和】疼痛管理、骨転移管理、心理社会的支援。")
+        ])
+      },
+      lymphoma: {
+        name: "悪性リンパ腫", icon: "🩸", color: "#0891b2",
+        questions: build50([
+          q("68歳男性。発熱・盗汗・体重減少（B症状あり）。右頸部リンパ節腫大、生検でCD20+ CD10- BCL6+ MUM1+（non-GCB型）DLBCL。IPI=3。一次治療として最も適切なのはどれか。",
+            ["R-CHOP × 6-8サイクル", "ABVD × 6サイクル", "イブルチニブ単独", "放射線単独"],
+            0,
+            "【正解】DLBCLの標準一次治療はR-CHOP（リツキシマブ+CHOP）6-8サイクル。MInT試験等でR-CHOPが確立。non-GCB型（ABC型）はR-CHOP後に pola-R-CHP等の検討もあるが一次標準はR-CHOP。\n\n【本症例】IPI=3（中間リスク）、CD20+ DLBCLでR-CHOP適応。\n\n【誤答】ABVDはホジキンリンパ腫。イブルチニブはMCL/CLL。放射線単独は限局期のみ。"),
+          q("45歳男性。縦隔巨大腫瘤（>10cm）。生検でCD20+ PMBCL。PS 0。一次治療として最も適切なのはどれか。",
+            ["DA-EPOCH-R", "R-CHOP", "ABVD", "イブルチニブ + リツキシマブ"],
+            0,
+            "【正解】PMBL（原発縦隔大細胞B細胞リンパ腫）はR-CHOPよりDA-EPOCH-R（用量漸増型）が推奨。5年EFS≈93% vs R-CHOP≈64%（NCI試験）。\n\n【特徴】若年女性/男性、縦隔腫瘤、CD30弱陽性のことも。\n\n【誤答】R-CHOPは標準DLBCLだがPMBLではDA-EPOCH-R優先。"),
+          q("72歳女性。CD20+ 濾胞性リンパ腫 Grade 3A、Stage III、FLIPI2=3。一次治療として最も適切なのはどれか。",
+            ["R-CHOP × 6サイクル", "ABVD", "イブルチニブ単独", "放射線単独"],
+            0,
+            "【正解】Grade 3BはDLBCLとしてR-CHOP。Grade 3AはGray zone（濾胞性/DLBCL中間）でR-CHOPが標準的。Stage III進行期FLでもR-CHOPまたはBR（ベンダムスチン+リツキシマブ）が選択肢。\n\n【GALLIUM試験】BR vs R-CHOP：BR群でPFS改善（特に高腫瘍量）。\n\n【誤答】ABVDはホジキン。イブルチニブはFL一次ではない。"),
+          q("28歳男性。右鎖骨上リンパ節腫大。生検でCD15+ CD30+ RS細胞、CD20-。Stage IIA（横隔膜上）。一次治療として最も適切なのはどれか。",
+            ["ABVD × 2-4サイクル + 浸潤野照射（20-30Gy）", "R-CHOP × 8サイクル", "BEACOPP escalated", "イブルチニブ"],
+            0,
+            "【正解】早期ホジキンリンパ腫（Stage I-II、横隔膜上）：ABVD 2-4サイクル+IFRT（浸潤野照射）が標準。EORTC/LYSA試験でABVD 2+RT vs 4+RTの個別化。\n\n【NLPHL】CD20+の結節性リンパ球優位型はR-CHOP等。\n\n【誤答】R-CHOPはDLBCL。BEACOPPは進行期/若年高リスク。"),
+          q("55歳男性。再発・難治DLBCL（R-CHOP後12ヶ月で再発）。CAR-T細胞療法の適応として最も適切なのはどれか。",
+            ["CD19標的CAR-T（リサカブタゲン マルレウセルまたはアキシカブタゲン シロレウセル）", "R-CHOP再投与", "ABVD", "ベネトクラクス単独"],
+            0,
+            "【正解】再発・難治DLBCL（2レジメン以上またはR-CHOP後12ヶ月以内再発=原発難治/早期再発）でCD19 CAR-T（lisocabtagene maraleucel: TRANSFORM/ZUMA-7、アキシカブタゲン ciloleucel: JULIET/ZUMA-1）が適応。ZUMA-7でCAR-Tが二次治療として自家移植より優越。\n\n【誤答】R-CHOP再投与は12ヶ月以内再発では効果限定的。"),
+          q("62歳男性。再発DLBCL。移植不適（高齢・合併症）。ポーラツズマブ ベドチン+BR療法の根拠となる試験はどれか。",
+            ["POLARIX（一次）/ GO29365（再発）", "MInT", "RATHL", "ECHELON-1"],
+            0,
+            "【正解】GO29365試験：再発・難治DLBCLでポーラツズマブ ベドチン+BR vs BR。PFS改善。移植不適例の重要な選択肢。\n\n【POLARIX】未治療DLBCLでpola-R-CHP vs R-CHOP：PFS改善（特にIPI高値）。\n\n【CD79b ADC】ポーラツズマブ ベドチンはCD79b標的ADC。"),
+          q("58歳男性。マントル細胞リンパ腫（MCL）、Stage IV、TP53変異陽性。一次治療として最も適切なのはどれか。",
+            ["R-CHOPまたはBR → 自家造血幹細胞移植（適応例）→ リツキシマブ維持", "ABVD", "ベネトクラクス単独（一次）", "放射線単独"],
+            0,
+            "【正解】若年・適応MCL例：強力な化学免疫療法（R-CHOP/R-hyperCVAD等）→自家移植→リツキシマブ維持（European MCL Network）。TP53変異は予後不良因子。\n\n【高齢/移植不適】BR+リツキマブ維持、またはBTKi（イブルチニブ等）。\n\n【誤答】ABVDはホジキン。ベネトクラクスは再発MCL。"),
+          q("70歳男性。再発MCL（R-CHOP後）。BTK阻害薬として最も適切なのはどれか。",
+            ["イブルチニブ（またはアカラブルチニブ、ゼブルブルチニブ）", "リツキシマブ単独", "ABVD", "ブレンツキシマブ ベドチン"],
+            0,
+            "【正解】再発・難治MCLでBTK阻害薬（イブルチニブ：RAY、ゼブルブルチニブ：ZLYTE等）が標準。高い奏効率（≈70%）だが完全寛解率は限定的。\n\n【SHINE】イブルチニブ+BR vs BR+プラセボ：PFS改善。\n\n【誤答】ブレンツキシマブはCD30+（ALCL/HL）。"),
+          q("35歳男性。右側頭部腫瘤、EBV陽性。生検でCD3+ CD56+ cytoplasmic CD3+（鼻型NK/T細胞リンパ腫）。Stage I。治療として最も適切なのはどれか。",
+            ["SMILE療法（またはDeVIC+RT）+ 放射線", "R-CHOP × 8サイクル", "ABVD", "イブルチニブ"],
+            0,
+            "【正解】鼻型NK/T細胞リンパ腫（NNKTL）はR-CHOP不応。Stage I-II：SMILE（デキサメタゾン+メトトレキサート+イホスファミド+L-アスパラギナーゼ+エトポシド）+放射線が標準。\n\n【Stage IV】SMILE/AspaMetDex等。\n\n【誤答】R-CHOPはB細胞リンパ腫。EBV関連。"),
+          q("50歳男性。意識障害、MRIで脳実質病変。生検でCD20+ DLBCL（原発中枢神経系リンパ腫：PCNSL）。一次治療として最も適切なのはどれか。",
+            ["高用量メトトレキサート（HD-MTX）ベース化学療法", "R-CHOP", "全脳照射単独", "イブルチニブ"],
+            0,
+            "【正解】PCNSLの標準はHD-MTX（3.5-8g/m²）± リツキシマブ± シタラビン± チオテパ等。R-CHOPはBBB透過不良で無効。\n\n【IELSG】HD-MTX+シタラビンでOS改善。\n\n【誤答】全脳照射単独は二次治療/救済。リブルチニブは再発PCNSLで検討。")
+        ], [
+          q("R-CHOP療法の構成薬剤として正しいのはどれか。",
+            ["リツキシマブ + シクロホスファミド + ドキソルビシン + ビンクリスチン + プレドニゾロン", "リツキシマブ + ベンダムスチン + プレドニゾロン", "アドリマイシン + ブレオマイシン + ビンブラスチン + ダカルバジン", "メトトレキサート + シタラビン + チオテパ"],
+            0,
+            "【正解】R-CHOP：R（リツキシマブ375mg/m² d1）+ C（シクロホスファミド750mg/m² d1）+ H（ドキソルビシン/ヒドロキシドキソルビシン50mg/m² d1）+ O（ビンクリスチン1.4mg/m² d1、上限2mg）+ P（プレドニゾロン100mg d1-5）。q3w × 6-8。\n\n【MInT】若年DLBCLでR-CHOP確立。"),
+          q("ABVD療法の構成薬剤として正しいのはどれか。",
+            ["アドリマイシン + ブレオマイシン + ビンブラスチン + ダカルバジン", "R-CHOP", "BEACOPP", "SMILE"],
+            0,
+            "【正解】ABVD：A（ドキソルビシン25mg/m² d1,15）+ B（ブレオマイシン10U/m² d1,15）+ V（ビンブラスチン6mg/m² d1,15）+ D（ダカルバジン375mg/m² d1,15）。q4w。\n\n【RATHL】ABVD 2+RT vs 4+RT（PET適応）。"),
+          q("リツキシマブの標的抗原と作用機序として正しいのはどれか。",
+            ["CD20 — ADCC/CDC/直接細胞死", "CD30 — ADC", "CD19 — CAR-T", "BCL-2 — 阻害"],
+            0,
+            "【正解】リツキシマブはCD20（B細胞表面抗原）に結合するキメラIgG1モノクローナル抗体。ADCC、CDC、直接アポトーシス誘導。\n\n【投与】375mg/m² d1（初回は分割投与も）。Infusion reactionに注意。"),
+          q("DLBCLのIPI（International Prognostic Index）の構成因子に含まれないのはどれか。",
+            ["CD10発現", "年齢>60歳", "LDH正常上限超", "ECOG PS≧2"],
+            0,
+            "【正解】IPI：①年齢>60歳 ②Stage III-IV ③LDH上昇 ④ECOG PS≧2 ⑤節外病変>1。各1点、0-1低リスク、2低中、3中高、4-5高リスク。\n\n【R-IPI】治療後の予後因子。CD10はGCB/ABC分類（Cell-of-origin）。"),
+          q("POLARIX試験の結果として正しいのはどれか。",
+            ["pola-R-CHPがR-CHOPよりPFS改善（未治療DLBCL）", "ABVDがR-CHOPより優越", "CAR-Tが一次治療", "ベネトクラクスが一次治療"],
+            0,
+            "【正解】POLARIX：未治療DLBCL（IPI 2-5中心）でpola-R-CHP vs R-CHOP。2年PFS 76.7% vs 70.2%（HR 0.73）。OS差は未成熟。\n\n【pola-R-CHP】ポーラツズマブ ベドチン+R-CHP（ビンクリスチンなし）。"),
+          q("ZUMA-7試験の結果として正しいのはどれか。",
+            ["CAR-T（アキシカブタゲン）が二次治療として自家移植よりEFS改善", "CAR-Tは三次治療のみ", "R-CHOP再投与が最良", "ABVDがDLBCLに有効"],
+            0,
+            "【正解】ZUMA-7：一次R-CHOP後12ヶ月以内再発/原発難治DLBCLでアキシカブタゲン ciloleucel vs 自家移植前処置+自家移植。EFS（2年≈41% vs 16%）改善。\n\n【TRANSFORM】リサカブタゲン maraleucelでも同様の結果。"),
+          q("ECHELON-1試験で評価されたレジメンはどれか。",
+            ["ブレンツキシマブ ベドチン + AVD（ABVDからブレオマイシン除外）", "R-CHOP", "BEACOPP", "ABVD"],
+            0,
+            "【正解】ECHELON-1：Stage III-IVホジキンリンパ腫でBV+AVD vs ABVD。BV+AVD群でPFS改善（肺毒性はABVD群でブレオマイシン関連）。\n\n【BV】ブレンツキシマブ ベドチン：CD30標的ADC（MMAE）。"),
+          q("BEACOPP escalated療法の適応として正しいのはどれか。",
+            ["進行期ホジキンリンパ腫（Stage IIB-IV）若年高リスク例", "DLBCL標準", "CLL", "NK/T細胞リンパ腫"],
+            0,
+            "【正解】BEACOPP escalated：HL進行期（IIB-IV）で高い治癒率（≈90%以上）だが二次AML/不妊リスク増。HD18試験でPET適応治療期間短縮。\n\n【vs ABVD】BEACOPPは若年・IPS高値で検討。"),
+          q("CLL（慢性リンパ性白血病）の再発例。BTK阻害薬+抗CD20抗体の組み合わせとして正しいのはどれか。",
+            ["イブルチニブ + リツキシマブ（またはオビヌツズマブ）", "R-CHOP", "ABVD", "SMILE"],
+            0,
+            "【正解】再発CLL：BTKi（イブルチニブ/アカラブルチニブ/ゼブルブルチニブ）± 抗CD20抗体。RESONATE、ELEVATE等でBTKi確立。\n\n【BCL-2i】ベネトクラクス+オビヌツズマブ（MURANO）も有効。"),
+          q("MURANO試験で評価されたレジメンはどれか。",
+            ["ベネトクラクス + リツキシマブ", "イブルチニブ + R-CHOP", "R-CHOP", "ABVD"],
+            0,
+            "【正解】MURANO：再発CLLでベネトクラクス+リツキシマブ vs BR。B+R群でPFS大幅改善（4年PFS≈57% vs 4%）。\n\n【ベネトクラクス】BCL-2阻害、腫瘍崩壊症候群（TLS）リスク→段階的増量。"),
+          q("ALCL（未分化大細胞リンパ腫）ALK+の標準治療はどれか。",
+            ["CHOP ± ブレンツキシマブ ベドチン（CD30+）", "イブルチニブ", "SMILE", "HD-MTX"],
+            0,
+            "【正解】ALK+ ALCL：CHOP/BV-CHP（ECHELON-2：BV+CHP vs CHOP、PFS改善）。ALK+は予後良好（5年OS≈70-90%）。\n\n【ALK- ALCL】予後不良、BV-CHP推奨。"),
+          q("リンパ腫治療開始前のTLS（腫瘍崩壊症候群）予防で正しいのはどれか。",
+            ["高リスク例：水分補給 + ラスブリカーゼ（またはアロプリノール）+ 電解質モニタリング", "G-CSF予防投与", "制吐薬のみ", "予防不要"],
+            0,
+            "【正解】TLS高リスク：高腫瘍量（bulky、LDH高値、WBC高値、高増殖率）リンパ腫（BL、DLBCL、ALL等）。水分補給（3L/m²/日）、ラスブリカーゼ（尿酸低下）、K/P/Caモニタリング。\n\n【ベネトクラクス】CLL/MCLでもTLSリスク。"),
+          q("リツキシマブ初回投与時のinfusion reaction予防として正しいのはどれか。",
+            ["解熱鎮痛薬 + 抗ヒスタミン薬 + ステロイド前投与、緩徐な投与速度", "投与速度最大", "事前輸血必須", "投与禁止"],
+            0,
+            "【正解】リツキシマブ初回投与時：解熱鎮痛薬+抗ヒスタミン薬+デキサメタゾン等前投与。初回は90分かけて投与開始（以降短縮可能）。infusion reaction（発熱、悪寒、気管支痙攣）に注意。\n\n【HBV】HBsAg+/HBcAb+例でHBV再活性化リスク→抗ウイルス薬予防。"),
+          q("ブレオマイシンの主要毒性として最も重要なのはどれか。",
+            ["肺線維症（肺毒性）", "心筋症", "腎毒性", "冷感過敏"],
+            0,
+            "【正解】ブレオマイシン：肺線維症（累積用量≧400U、高齢、腎機能低下、放射線併用でリスク増）。DLcoモニタリング。ABVDからブレオマイシン除外（BV+AVD）で肺毒性低減。\n\n【ECHELON-1】BV+AVD群で肺イベント減少。"),
+          q("高用量メトトレキサート（HD-MTX）投与時の必須管理として正しいのはどれか。",
+            ["アルカリ化輸液 + レコボリン（フォリン酸）レスキュー + MTX血中濃度モニタリング", "G-CSFのみ", "水制限", "レスキュー不要"],
+            0,
+            "【正解】HD-MTX（≧1g/m²、PCNSLでは3.5-8g/m²）：①アルカリ化輸液（尿pH>7）②レコボリン（MTX排出後24-48h開始）③MTX血中濃度測定④腎機能・体液貯留管理。\n\n【毒性】粘膜炎、骨髄抑制、腎障害、肝障害。"),
+          q("リンパ腫の病期診断・評価に最も有用な画像検査はどれか。",
+            ["PET-CT（FDG-PET）", "マンモグラフィ", "コロノスコピー", "PSA"],
+            0,
+            "【正解】FDG-PET-CTはリンパ腫の病期診断、治療効果判定（Deauville score）、再発評価の標準。RATHL/HD18等でPET適応治療（interim PET）が確立。\n\n【Deauville】1-3：CR/CMR、4-5：残存/進行。"),
+          q("Deauville score（PET評価）の基準として正しいのはどれか。",
+            ["mediastinal blood pool uptakeとの比較（1-5点）", "CT径のみ", "LDH値", "IPI score"],
+            0,
+            "【正解】Deauville criteria：1= uptakeなし、2=≤縦隔、3=>縦隔≤肝、4=moderately >肝、5=markedly >肝/new lesions。1-3：good response、4-5：inadequate response。\n\n【RATHL】interim PET 4-5で治療変更。"),
+          q("濾胞性リンパ腫（FL）の特徴として正しいのはどれか。",
+            ["indolent（緩徐進行性）、B細胞起源、再発を繰り返すが治癒困難", "必ず治癒", "T細胞起源", "ABVDが標準"],
+            0,
+            "【正解】FL：B細胞リンパ腫、indolent、CD20+ CD10+ BCL2+ BCL6+。再発を繰り返すがOSは長い（watch and waitも選択）。GALLIUM試験でBR vs R-CHOP。\n\n【transformation】FL→DLBCL（年≈2-3%）。"),
+          q("GALLIUM試験の結果として正しいのはどれか。",
+            ["BR（ベンダムスチン+リツキシマブ）がR-CHOPよりPFS改善（未治療FL）", "R-CHOPがBRより優越", "ABVDが最良", "イブルチニブが一次治療"],
+            0,
+            "【正解】GALLIUM：未治療FL（Stage II-IV、高腫瘍量）でBR vs R-CHOP。BR群でPFS改善（3年PFS≈75% vs 69%）。OS差なし。\n\n【BR】ベンダムスチン90mg/m² d1-2 + R 375mg/m² d1。q4w × 6。"),
+          q("DLBCLのCell-of-origin分類（Hans algorithm）でGCB型のマーカーはどれか。",
+            ["CD10+ または（CD10- BCL6+ BCL2-）", "MUM1+", "CD5+", "CD30+"],
+            0,
+            "【正解】Hans algorithm：GCB型= CD10+ または（CD10- BCL6+ BCL2-）。non-GCB型= MUM1+ または（CD10- BCL6- BCL2+）または（CD10- BCL6+ BCL2+）。non-GCB（ABC型）は予後不良傾向。\n\n【Phoenix】non-GCBでイブルチニブ+R-CHOP（一部サブグループ）。")
+        ], [
+          q("60歳男性。DLBCL R-CHOP後CR。リツキシマブ維持療法の根拠となる試験はどれか。",
+            ["PRIMA試験（FL）/ リツキシマブ2年維持", "MInT", "ZUMA-7", "ECHELON-1"],
+            0,
+            "【正解】PRIMA：FL R-CHOP/RCVP後リツキシマブ2年維持 vs 非維持。PFS改善。DLBCLではルーティン維持は推奨されないが、FL/MCLでは維持療法が標準。\n\n【MCL】European MCL Network：リツキマブ2年維持でPFS改善。"),
+          q("若年DLBCL（≦60歳）でR-CHOP後CR。自家造血幹細胞移植の適応として正しいのはどれか。",
+            ["一次R-CHOP後CRでもルーティン自家移植は不要（MInT）", "すべてのDLBCLで必須", "ABVD後に必須", "CLLで必須"],
+            0,
+            "【正解】MInT/LNH03-6B：若年DLBCL（≦60歳）でR-CHOP 8サイクル後CRなら追加自家移植の利益なし。再発・難治例で自家移植（ZUMA-7以前の二次治療標準）。\n\n【高IPI】高リスクでも一次CR後のルーティン移植は不要。"),
+          q("DLBCL再発例。二次救済療法としてR-ICE/R-DHAP等の後に考慮されるのはどれか。",
+            ["自家造血幹細胞移植（CR/PR得られた場合）", "ABVD", "タモキシフェン", "放射線単独"],
+            0,
+            "【正解】再発DLBCL（12ヶ月超再発）：R-ICE/R-DHAP等の救済化学療法→奏効例（CR/PR）で高用量化学療法+自家移植。CORAL試験：R-ICE vs R-DHAP、PLATON等。\n\n【ZUMA-7後】12ヶ月以内再発はCAR-T優先。"),
+          q("CORAL試験で比較された救済レジメンはどれか。",
+            ["R-ICE vs R-DHAP", "R-CHOP vs ABVD", "CAR-T vs 移植", "SMILE vs R-CHOP"],
+            0,
+            "【正解】CORAL：再発DLBCLでR-ICE vs R-DHAP（3サイクル）→奏効例で自家移植。両群の3年EFS≈26%（同等）。原発難治/早期再発は予後不良。\n\n【予後因子】再発時期、secondary IPI。"),
+          q("T細胞リンパ腫（PTCL）の標準一次治療として正しいのはどれか。",
+            ["CHOP ± エトレシタキシマブ（CD30+）/ ブレンツキシマブ", "R-CHOP", "ABVD", "SMILE（すべてのPTCL）"],
+            0,
+            "【正解】PTCL-NOS等：CHOP系が基本だが予後不良。CD30+（ALCL等）ではBV-CHP（ECHELON-2）。AITL、NK/T等はサブタイプ別（シクロスポリン、SMILE等）。\n\n【R-CHOP】B細胞リンパ腫。T細胞ではRの利益限定的。"),
+          q("エルトロンボパグ/ロミデプシン等が用いられるT細胞リンパ腫のサブタイプはどれか。",
+            ["CTCL（皮膚T細胞リンパ腫：MF/SS）", "DLBCL", "FL", "HL"],
+            0,
+            "【正解】CTCL（菌状息肉症MF/Sezary syndrome SS）：早期は皮膚 directed therapy、進行期はベンデキスタット（HDAC阻害）、ロミデプシン、モガムリズマブ（CCR4抗体）、ブレンツキシマブ（CD30+）等。\n\n【Brentuximab】CD30+ CTCL。"),
+          q("Waldenström macroglobulinemia（リンパ形質細胞リンパ腫）の治療で正しいのはどれか。",
+            ["イブルチニブ（BTK阻害）またはリツキシマブベース", "R-CHOP（第一選択ではない）", "ABVD", "SMILE"],
+            0,
+            "【正解】WM（LPL + IgM paraprotein）：イブルチニブ（iNNOVATE）、リツキシマブ+ベンダムスチン等。R-CHOPはIgMフレアリスク。\n\n【iNNOVATE】イブルチニブ+リツキシマブ vs R+プラセボ。"),
+          q("DLBCLの二重ヒット（double-hit）リンパ腫の定義として正しいのはどれか。",
+            ["MYC再構成 + BCL2またはBCL6再構成（FISH）", "CD10+ CD20+", "IPI=5", "ALK+"],
+            0,
+            "【正解】Double-hit lymphoma（DHL）：MYC + BCL2/BCL6 translocation（FISH）。高増殖、予後不良。R-CHOP不十分な場合あり→DA-EPOCH-R、CNS予防等検討。\n\n【Double-expressor】MYC/BCL2蛋白高発現（IHC）。"),
+          q("DLBCL CNS浸潤リスク高値例のCNS予防として正しいのはどれか。",
+            ["高リスク例（腎/副腎/卵巣/睾丸、≥2節外、LDH高値等）にイントラテカルMTXまたはHD-MTX", "G-CSF予防", "全脳照射ルーティン", "予防不要"],
+            0,
+            "【正解】CNS prophylaxis高リスク：≥2節外、腎/副腎/卵巣/睾丸/蝶形骨、LDH>正常上限、IPI高値等。イントラテカルMTX（4-8回）またはHD-MTX 1-3サイクル。\n\n【testicular DLBCL】CNS再発リスク高→CNS予防必須。"),
+          q("リンパ腫患者。HBsAg陽性でリツキシマブ投与予定。必要な管理はどれか。",
+            ["抗ウイルス薬（エンテカビル等）予防投与", "リツキシマブ禁忌", "G-CSF予防", "対応不要"],
+            0,
+            "【正解】抗CD20抗体（リツキシマブ等）はB細胞減少→HBV再活性化リスク。HBsAg+またはHBcAb+例ではエンテカビル/テノホビル等の抗ウイルス薬予防投与（投与前開始、終了後6-12ヶ月継続）。\n\n【fatal】HBV再活性化による劇症肝炎。"),
+          q("ホジキンリンパ腫ABVD投与中。interim PET（2サイクル後）Deauville 4-5。RATHL試験に基づく対応はどれか。",
+            ["ABVD 2サイクル追加後再評価、Deauville 4-5持続なら治療強化（BEACOPP等）", "治療中止", "放射線単独", "R-CHOPへ切替"],
+            0,
+            "【正解】RATHL：ABVD 2サイクル後interim PET。Deauville 1-3→ABVD 2サイクル追加+RT。Deauville 4-5→治療強化（escalated BEACOPP等）または治療変更。\n\n【PET-adapted】過剰治療回避。"),
+          q("NLPHL（結節性リンパ球優位型ホジキンリンパ腫）の特徴として正しいのはどれか。",
+            ["CD20+ CD15- CD30- LP細胞、R-CHOP/リツキシマブ有効", "RS細胞CD30+", "ABVDのみ", "NK/T細胞"],
+            0,
+            "【正解】NLPHL：LP（lymphocyte predominant）細胞、CD20+ CD15- CD30-。古典的HL（cHL）とは異なる。R-CHOP/リツキシマブ/放射線。transform to DLBCLリスク。\n\n【cHL】CD30+ CD15+ RS細胞、ABVD。"),
+          q("リンパ腫化学療法後のFN（発熱性好中球減少症）管理で正しいのはどれか。",
+            ["好中球500/μL未満+38℃以上→広域抗菌薬即時投与", "37℃で経過観察", "G-CSFのみ", "抗菌薬48時間後"],
+            0,
+            "【正解】FN：好中球<500/μL（または<1000で減少予測）+単回38℃以上または1時間以上37.5℃以上→血培+広域抗菌薬（カルバペネム/ピペラシリン等）即時投与。G-CSFは二次予防/重症例。\n\n【リスク】R-CHOP等はFNリスク≈10-20%。"),
+          q("CD19 CAR-T細胞療法の主要な毒性として正しいのはどれか。",
+            ["サイトカイン放出症候群（CRS）+ 免疫エフェクター細胞関連神経毒性症候群（ICANS）", "冷感過敏", "心筋症", "肺線維症"],
+            0,
+            "【正解】CAR-T（アキシカブタゲン/リサカブタゲン等）：CRS（発熱、低血圧、低酸素）→トシリズマブ（IL-6R抗体）。ICANS（脳症、痙攣）→ステロイド。Grade≧3でICU管理。\n\n【ZUMA-7】二次治療として確立。"),
+          q("ポーラツズマブ ベドチンの標的と構成として正しいのはどれか。",
+            ["CD79b — MMAE（マイクロ管阻害薬）", "CD30 — MMAE", "CD20 — リツキシマブ", "CD19 — CAR-T"],
+            0,
+            "【正解】ポーラツズマブ ベドチン：CD79b（B細胞受容体成分）標的ADC、ペイロードMMAE。POLARIX（pola-R-CHP）、GO29365（pola-BR）。\n\n【vs ブレンツキシマブ】CD30標的（HL/ALCL）。"),
+          q("リンパ腫Supportive careとして正しいのはどれか。",
+            ["TLS予防、感染予防（PJP予防等）、HBV/HCVスクリーニング、骨髄抑制管理", "化学療法禁止", "抗菌薬禁止", "輸血禁止"],
+            0,
+            "【正解】Supportive care：TLS予防、FN管理、PJP予防（ステロイド長期/リツキシマブ）、HBV再活性化予防、VZV/帯状疱疹予防、輸血/G-CSF、心理社会的支援。\n\n【PJP】CD4<200またはステロイド≧20mg≧4週でTMP-SMX予防。"),
+          q("Stage I-II DLBCL（限局期、non-bulky）の治療として正しいのはどれか。",
+            ["R-CHOP × 3-4サイクル + 浸潤野放射線（30-40Gy）", "放射線単独", "ABVD", "経過観察のみ"],
+            0,
+            "【正解】限局期DLBCL（Stage I-II、non-bulky）：R-CHOP 3-4サイクル+IFRT（30-36Gy）が標準。MInT/LSA等：3+RT vs 6-8サイクルで同等。\n\n【bulky】腫瘍≧7.5-10cm：R-CHOP 6-8サイクル+RT。"),
+          q("リンパ腫の確定診断に必須な検査はどれか。",
+            ["リンパ節/組織生検の病理組織診（免疫染色含む）", "CEAのみ", "LDHのみ", "PET-CTのみ"],
+            0,
+            "【正解】リンパ腫確定診断：生検組織の病理（HE）+ 免疫組織化学（CD20, CD3, CD10, BCL2, BCL6, MUM1, Ki-67, CD30等）+ 必要時FISH/フローサイトメトリー/遺伝子検査。\n\n【WHO分類】2022 WHO分類に基づくサブタイプ同定。"),
+          q("再発CLL。17p欠失（TP53異常）例の治療選択として最も適切なのはどれか。",
+            ["BTK阻害薬（イブルチニブ等）またはベネトクラクス", "FCR（フルダラビン+シクロホスファミド+リツキシマブ）", "R-CHOP", "ABVD"],
+            0,
+            "【正解】17p-/TP53変異CLL：FCR等の化学免疫療法は無効/短期寛解。BTKi（イブルチニブ/アカラブルチニブ/ゼブルブルチニブ）またはBCL-2i（ベネトクラクス）が標準。\n\n【RESONATE-2】イブルチニブ vs クロラムブシル（高齢）。"),
+          q("リンパ腫患者。PS 4、多発転移、B症状著明。治療方針として最も適切なのはどれか。",
+            ["BSC中心、化学療法は慎重判断", "R-CHOP標準量必須", "CAR-T必須", "BEACOPP escalated必須"],
+            0,
+            "【正解】PS 4では化学療法毒性が利益を上回ることが多く、BSC（症状緩和、疼痛管理、心理社会的支援）中心。PS 0-2で積極的治療適応検討。高齢者は減量R-mini-CHOP等も選択。\n\n【緩和】リンパ腫でも早期からの緩和ケア統合。")
+        ])
+      },
+      supportive: {
+        name: "支持療法", icon: "💊", color: "#059669",
+        questions: build50([
+          q("55歳女性。HER2陽性乳癌にAC療法（ドキソルビシン+シクロホスファミド）第1クール投与予定。MASCC/ESMO/ASCO制吐ガイドラインに基づく急性期CINV予防として最も適切なのはどれか。",
+            ["NK1拮抗薬 + 5-HT3拮抗薬 + デキサメタゾン + オランザピン", "5-HT3拮抗薬 + デキサメタゾンのみ", "メトクロプラミド単独", "プロクロルペラジン単独"],
+            0,
+            "【正解】AC療法は高エメトジェニック（HEC）レジメン。現行MASCC/ESMO/ASCOガイドラインではHECの標準予防はNK1拮抗薬+5-HT3拮抗薬+デキサメタゾンに加え、オランザピン（5-10mg/day）併用が推奨される（遅発性CINV予防効果も期待）。\n\n【誤答】5-HT3+デキサメタゾンの2剤のみはHECでは不十分。メトクロプラミド・プロクロルペラジン単独はHEC予防の標準ではない。"),
+          q("68歳男性。進行非小細胞肺癌にシスプラチン75mg/m²+ペメトレキセド第1クール。CINVリスク分類と予防方針として正しいのはどれか。",
+            ["高エメトジェニック：NK1+5-HT3+デキサメタゾン（±オランザピン）", "低エメトジェニック：デキサメタゾン単独", "中等度：5-HT3拮抗薬単独", "制吐薬不要"],
+            0,
+            "【正解】シスプラチン単剤投与量≧50mg/m²はHECに分類される。HECでは4剤（NK1+5-HT3+デキサメタゾン+オランザピン）併用が現行標準。\n\n【CINV分類】HEC：シスプラチン≧50mg/m²、カルモスチン、シクロホスファミド≧1500mg/m²等。MEC：オキサリプラチン、カルボプラチン、イリノテカン等。\n\n【誤答】シスプラチンは低・中等度ではない。5-HT3単独はMECでも不十分な場合がある。"),
+          q("52歳女性。AC療法2クール目。制吐薬適切投与にもかかわらず投与5日目以降に悪心・嘔吐持続（遅発性CINV）。追加対応として最も適切なのはどれか。",
+            ["オランザピン追加または増量、デキサメタゾン調整を検討", "5-HT3拮抗薬を急性期と同量で再投与のみ", "制吐薬全中止", "G-CSF投与"],
+            0,
+            "【正解】遅発性CINV（24-120時間）はNK1+デキサメタゾン+オランザピンの併用で予防・治療する。既存予防でも残存する場合はオランザピン追加/増量、デキサメタゾン調整、メトクロプラミド等の救援薬を検討。\n\n【誤答】5-HT3拮抗薬は主に急性期（0-24時間）に有効で遅発性単独では不十分。制吐薬中止は悪化。G-CSFはCINVに無効。"),
+          q("63歳男性。DLBCLにR-CHOP第3クール投与後10日目。38.5℃発熱、好中球280/μL、BP 90/55、CRP上昇。対応として最も適切なのはどれか。",
+            ["広域抗菌薬を至急開始し入院管理（FN標準治療）", "解熱剤のみで経過観察", "G-CSF単独で抗菌薬は保留", "好中球1000/μL以上まで待って抗菌薬開始"],
+            0,
+            "【正解】フェブリル好中球減少症（FN）：単回体温≧38.3℃または≧38.0℃が1時間持続+好中球<500/μL（または<1000/μLで24-48時間以内に<500/μL予測）。本例はFN+血圧低下で高リスク。至急広域抗菌薬（カルバペネムまたはβラクタム+アミノグリコシド等）+入院が標準。\n\n【誤答】解熱剤のみは敗血症リスク。G-CSFは補助的。抗菌薬開始を遅延すべきでない。"),
+          q("48歳女性。TNBCにdose-dense AC→T（2週間間隔）予定。FNリスク20%超。G-CSF一次予防の投与として正しいのはどれか。",
+            ["各クール化学療法投与後24-72時間以内にペグフィルグラスチム1回", "化学療法1週間前にG-CSF開始", "好中球500/μL未満になってから投与", "発熱時のみ投与"],
+            0,
+            "【正解】ESMO/ASCOガイドライン：FNリスク≧20%のレジメンではG-CSF一次予防を推奨。dose-dense ACは高FNリスク。ペグフィルグラスチムは化学療法後24-72時間以内に1回皮下投与。\n\n【誤答】事前投与は不適切。好中球減少後の二次予防はリスク20%未満例や前クールFN既往例等。発熱時はFN治療であり予防ではない。"),
+          q("70歳男性。進行大腸癌FOLFOX。前クールでFN発症（好中球400/μL+38.2℃）。今回クールのG-CSF方針として最も適切なのはどれか。",
+            ["二次予防的G-CSF投与（同一レジメン継続時）", "G-CSFは一次予防のみで二次予防は不要", "FN既往があってもG-CSF禁忌", "化学療法永久中止のみ"],
+            0,
+            "【正解】前クールFN既往、好中球減少による化学療法 delay/減量、FNリスク10-20%のレジメンでは二次予防的G-CSFが推奨される。FOLFOXはMECだがFN既往例ではG-CSF投与を検討。\n\n【誤答】二次予防は確立した適応。G-CSF禁忌ではない。減量・間隔調整と併せてG-CSFを検討し、永久中止のみが選択肢ではない。"),
+          q("58歳女性。進行卵巣癌にカルボプラチン+パクリタキセル継続中。Hb 9.2g/dL、フェリチン正常、輸血歴なし、化学療法継続予定。ESA使用について正しいのはどれか。",
+            ["がん化学療法関連貧血としてESA（エポエチン/ダルベポエチン）使用を検討可", "Hb<10g/dLでもESAは絶対禁忌", "ESAは根治目的化学療法でのみ使用", "ESA投与に際し鉄欠乏評価は不要"],
+            0,
+            "【正解】ESAはがん化学療法関連貧血（CCA）でHb≦10g/dL（日本では≦11g/dLも可）かつ化学療法継続予定例に使用検討。投与前に鉄欠乏（フェリチン、TSAT）評価・補充が重要。目標Hb≦12g/dL（過剰造血回避）。\n\n【誤答】ESAは緩和・根治問わずCCAに使用可（血栓症リスク説明必要）。鉄評価は必須。"),
+          q("62歳男性。進行肺癌。Hb 11.5g/dL、化学療法関連貧血。ESA使用について不適切なのはどれか。",
+            ["Hb 11.5g/dLでESAを開始し目標Hb 13g/dL以上を目指す", "血栓症リスクの説明と同意", "鉄欠乏の評価・補充", "化学療法継続中の貧血管理"],
+            0,
+            "【正解】ESA使用上の注意：開始Hb≦10-11g/dL、目標Hb≦12g/dL（過剰造血で血栓症・生存率低下リスク）。Hb 11.5g/dLでの開始はガイドライン上限付近で、目標13g/dL以上は禁忌に近い。\n\n【誤答】B-DはESA使用時の適切な管理。"),
+          q("65歳女性。乳癌骨転移多数。eGFR 28mL/min。SRE予防の骨修飾薬選択として最も適切なのはどれか。",
+            ["デノスマブ 120mg SC q4w（腎機能に依存しない）", "ゾレドロン酸4mg（通常用量）", "パミドロン酸90mg（通常用量）", "骨修飾薬はeGFR<30で禁忌のため不使用"],
+            0,
+            "【正解】デノスマブは腎排泄ではなくRANKL阻害により骨吸収抑制。eGFR<30でも減量不要（ただし低カルシウム血症に注意）。ゾレドロン酸/パミドロン酸はeGFR<30-35で減量または禁忌。\n\n【誤答】ビスホスホネート通常用量は腎機能低下例で腎障害リスク。骨修飾薬不使用はSREリスクを放置。"),
+          q("72歳男性。多発性骨髄腫。Ca 13.8mg/dL、意識レベル低下、脱水。悪性腫瘍随伴高カルシウム血症の初期管理として最も適切なのはどれか。",
+            ["大量生理食塩水投与 + ビスホスホネート（またはデノスマブ）", "経口カルシウム剤投与", "フロセミド単独（輸液なし）", "ビタミンD大量投与"],
+            0,
+            "【正解】悪性腫瘍随伴高Ca血症：①大量輸液（生理食塩水）で脱水修正・腎排泄促進 ②ビスホスホネート（ゾレドロン酸等）またはデノスマブ ③原疾患治療。フロセミドは輸液後の補助。\n\n【誤答】カルシウム剤投与は禁忌。輸液なしフロセミド単独は脱水悪化。ビタミンDは高Ca悪化。")
+        ], [
+          q("WHOがん疼痛3段階方式。NRS 7/10の中等度骨転移疼痛で、非オピオイド+弱オピオイドで効果不十分。次のステップとして最も適切なのはどれか。",
+            ["強オピオイド（モルヒネ等）への変更/追加", "非オピオイドのみ増量", "Step1に戻る", "オピオイド全中止"],
+            0,
+            "【正解】WHO 3段階方式：Step1非オピオイド、Step2非オピオイド+弱オピオイド（トラマドール、コデイン）、Step3非オピオイド+強オピオイド（モルヒネ、オキシコドン、フェンタニル等）。中等度以上でStep2不十分ならStep3へ。\n\n【誤答】非オピオイドのみでは中等度以上の疼痛コントロール困難。Step1回帰・オピオイド中止は疼痛悪化。"),
+          q("58歳男性。がん疼痛でオキシコドン経口30mg q6h使用中。NRS 8/10持続。オキシコドン30mg q4hに増量後も効果不十分。オピオイドローテーションでモルヒネ経口に換算する際の開始用量として最も適切なのはどれか（30mg q4h=120mg/日）。",
+            ["モルヒネ経口 120mg/日（等価用量から25-50%減量して開始）", "モルヒネ経口 240mg/日（完全等価換算）", "モルヒネ経口 30mg/日", "モルヒネはオキシコドンからローテーション不可"],
+            0,
+            "【正解】オピオイドローテーション：等価用量換算後、未予測の個体差・不完全クロス耐性を考慮し25-50%減量して開始。オキシコドン:モルヒネ経口=1:1.5-2（換算表参照）。120mg/日オキシコドン→モルヒネ180-240mg/日等価→25-50%減で90-180mg/日開始。120mg/日開始は減量換算の近似値として妥当。\n\n【誤答】完全等価は過量リスク。30mg/日は過小。モルヒネローテーションは標準的手法。"),
+          q("45歳男性。進行頭頸部癌にCRT中。CTCAE Grade 3口腔粘膜炎（経口摂取困難、疼痛強）。管理として最適なのはどれか。",
+            ["鎮痛（オピオイド含む）+ 口腔ケア + 必要時経静脈栄養/入院", "アルコール含有うがい薬推奨", "抗生物質予防投与が必須", "放射線即時永久中止"],
+            0,
+            "【正解】Grade 3粘膜炎：鎮痛（全身性オピオイド含む）、塩類うがい、口腔ケア、脱水・栄養管理（経静脈/経管）。Grade 4（生命脅威）で治療中断検討。\n\n【誤答】アルコールうがいは刺激増強。抗生物質予防は必須でない（感染徴候時治療）。Grade 3のみで永久中止は過剰。"),
+          q("22歳男性。Burkittリンパ腫、腫瘍量巨大、LDH著明上昇、尿酸8.5mg/dL。化学療法開始前のTLS予防として最も適切なのはどれか。",
+            ["大量水分補給 + ラスブリカーゼ（またはアロプリノール）+ 電解質モニタリング", "水分制限", "G-CSF投与", "カリウム大量投与"],
+            0,
+            "【正解】高リスクTLS（Bulky、LDH高値、基礎尿酸高値等）：①大量水分（3L/m²/日以上）②尿酸降下：ラスブリカーゼ（推奨、G6PD deficiency注意）またはアロプリノール ③Ca/P/K/Mg厳密モニタリング ④必要時透析。\n\n【誤答】水分制限はTLS悪化。G-CSFは好中球減少期に使用。カリウム投与は高K TLSで禁忌。"),
+          q("19歳男性。B-ALL induction前。TLS高リスク。アロプリノール使用中に尿酸値改善不十分、G6PD正常。追加対応として最も適切なのはどれか。",
+            ["ラスブリカーゼ投与", "アロプリノール倍量のみ", "尿酸値改善まで化学療法開始延期（無期限）", "フロセミド単独"],
+            0,
+            "【正解】ラスブリカーゼ（尿酸オキシダーゼ）は尿酸を水溶性の5-HIUに代謝し、TLS高リスク例でアロプリノールより迅速な尿酸降下が可能。G6PD正常例で使用可。\n\n【誤答】アロプリノール倍量のみでは不十分な場合あり。適切な予防後に化学療法開始。フロセミド単独は不十分。"),
+          q("56歳女性。乳癌AC療法中。投与後にドキソルビシンが皮下漏出（extravasation）。対応として最も適切なのはどれか。",
+            ["直ちに投与停止・抜針、冷湿布、デキスラゾキサン（またはDMSO）の早期投与", "投与継続して完了", "温罨法のみ", "経過観察のみ"],
+            0,
+            "【正解】アントラサイクリンextravasation：①直ちに停止・抜針 ②冷湿布（温罨法は禁忌） ③デキスラゾキサン（ドキソルビシン漏出後6時間以内にIV）またはトポテカン漏出時DMSO topical。組織壊死予防。\n\n【誤答】投与継続は組織壊死リスク。温罨法はアントラサイクリンで禁忌。経過観察のみは不適切。"),
+          q("60歳男性。FOLFIRI投与中にバンコマイシン漏出（extravasation）。対応として正しいのはどれか。",
+            ["投与停止、温罨法、ハイアルロニダーゼ局所注射を検討", "冷湿布", "デキスラゾキサン投与", "DMSO topical"],
+            0,
+            "【正解】バンコマイシン等の非細胞毒性薬漏出：投与停止、温罨法、ハイアルロニダーゼ（250-1500U）局所注射で拡散促進。デキスラゾキサン/DMSOはアントラサイクリン/トポテカン用。\n\n【誤答】冷湿布は血管収縮で悪化の可能性。デキスラゾキサン/DMSOは適応外。"),
+          q("65歳男性。進行メラノーマにペムブロリズマブ。Grade 3下痢（1日8回）、腹痛、CRP上昇。CT：大腸壁肥厚。対応として最も適切なのはどれか。",
+            ["ペムブロリズマブ中断 + プレドニゾロン1-2mg/kg/日（改善不良時インフリキシマブ）", "ペムブロリズマブ継続、下痢止めのみ", "G-CSF投与", "抗生物質単独でステロイド禁止"],
+            0,
+            "【正解】Grade 3-4 immune-related colitis：ICI中断/中止、ステロイド1-2mg/kg/日。48-72時間改善なしでインフリキシマブ5-10mg/kg。感染除外後ステロイド開始。\n\n【誤答】ICI継続は禁忌。G-CSFは不適切。ステロイドはirAE Grade 3-4の基本治療。"),
+          q("58歳女性。NSCLCにニボルマブ。呼吸困難、SpO2 88%、CT：両側びまん性すりガラス影。Grade 3免疫性肺炎疑い。対応として最も適切なのはどれか。",
+            ["ニボルマブ中断 + プレドニゾロン1-2mg/kg/日 + 必要時入院", "ニボルマブ継続", "抗菌薬のみ（ステロイド禁忌）", "5-HT3拮抗薬追加"],
+            0,
+            "【正解】Grade 3-4 immune-related pneumonitis：ICI中断/永久中止、ステロイド1-2mg/kg/日、必要時入院・酸素。改善後も再開は慎重（Grade 4は通常永久中止）。\n\n【誤答】ICI継続は生命危険。ステロイドはirAE肺炎の基本。制吐薬は無関係。"),
+          q("50歳男性。進行腎癌にイピリムマブ+ニボルマブ。TSH 0.1mU/L、FT4上昇、頻脈（Grade 2免疫性甲状腺炎/甲状腺機能亢進症）。対応として最も適切なのはどれか。",
+            ["イピリムマブ+ニボルマブ継続可、β遮断薬等で対症、甲状腺機能モニタリング", "両薬永久中止", "即座にステロイド1-2mg/kg必須", "G-CSF投与"],
+            0,
+            "【正解】Grade 1-2 irAE thyroid dysfunction：多くは対症療法（β遮断薬、甲状腺ホルモン補充/抑制）でICI継続可能。hypothyroidism（TSH上昇）ではレボチロキシン補充。thyroid storm（Grade 4）ではICIs中止+ステロイド+専門医コンサルト。\n\n【誤答】Grade 2のみで永久中止は通常不要。ステロイド1-2mg/kgはGrade 3-4に。G-CSF無関係。"),
+          q("62歳女性。HCCにアテゾリズマブ+ベバシズマブ。AST/ALT 8×ULN、総ビリルビン3×ULN（Grade 3免疫性肝炎）。対応として最も適切なのはどれか。",
+            ["両薬中断 + プレドニゾロン1-2mg/kg/日、改善後段階的減量", "ベバシズマブのみ継続", "ウルソデオキシコール酸単独", "ステロイドはirAE肝炎で禁忌"],
+            0,
+            "【正解】Grade 3-4 immune-related hepatitis：ICI中断/中止、ステロイド1-2mg/kg/日、除外診断（ウイルス、進行等）。改善後再開は慎重。\n\n【誤答】ベバシズマブ継続は不適。ウルソ単独では不十分。ステロイドはirAE肝炎の標準治療。"),
+          q("多剤併用HEC（シスプラチン+ドキソルビシン）のCINV予防で、デキサメタゾン投与日程について正しいのはどれか（ASCO/MASCC）。",
+            ["投与日+翌日2-3日間（遅発性CINV予防のため複数日）", "投与日のみ単回", "投与前1週間開始", "デキサメタゾンはHECで使用禁忌"],
+            0,
+            "【正解】HEC/MECではデキサメタゾンを投与日+翌日2-4日間投与（レジメン依存）。遅発性CINV予防に複数日投与が重要。NK1拮抗薬併用時はデキサメタゾン用量調整（Day1 12mg→Day2-4 8mg等）。\n\n【誤答】単日投与は遅発性予防不十分。事前1週間は非標準。HECでデキサメタゾンは必須構成要素。"),
+          q("パロノセトロン（5-HT3拮抗薬）がグラニセトロン等と比較して優位性を示す点はどれか。",
+            ["半減期が長く遅発性CINV予防効果", "NK1受容体拮抗", "ドパミンD2拮抗", "ベンゾジアゼピン作用"],
+            0,
+            "【正解】パロノセトロンは5-HT3拮抗薬中で半減期40時間と長く、急性+遅発性CINV予防に有効（NEPA：ネトピタント+パロノセトロン固定配合も可）。\n\n【誤答】NK1拮抗はアプリピタント等。ドパミン拮抗はメトクロプラミド等。ベンゾジアゼピン作用はオランザピン（非ベンゾ）。"),
+          q("カルボプラチンAUC5+パクリタキセル（卵巣癌標準）のCINVリスク分類と予防として正しいのはどれか。",
+            ["中等度エメトジェニック：5-HT3+デキサメタゾン（±NK1/オランザピン）", "高エメトジェニック：制吐薬不要", "低エメトジェニック：制吐薬不要", "カルボプラチンはHEC"],
+            0,
+            "【正解】カルボプラチン+パクリタキセルはMEC（中等度）。MEC標準：5-HT3+デキサメタゾン。ACO/MASCC 2023ではMECでもNK1+オランザピン追加を検討（特にカルボプラチンAUC≧4）。\n\n【誤答】HEC/Lowではない。カルボプラチン単剤はMECだがパクリタキセル併用で嘔吐リスク上昇。"),
+          q("58歳女性。全脳照射（30Gy/10fr）開始。放射線誘発性悪心の予防として推奨されるのはどれか。",
+            ["5-HT3拮抗薬 + デキサメタゾン", "NK1拮抗薬単独", "G-CSF", "オランザピン単独"],
+            0,
+            "【正解】上腹部/全脳照射等の放射線誘発性悪心：5-HT3拮抗薬+デキサメタゾンが推奨（MASCC/ASCO）。分割照射全体にわたり投与。\n\n【誤答】NK1単独は放射線CINVの標準でない。G-CSF/オランザピン単独は不適。"),
+          q("48歳女性。AC療法で前クール嘔吐後、次クール投与前日から悪心（予期嘔吐）。対応として最も適切なのはどれか。",
+            ["オランザピン追加、心理教育、必要時抗不安薬、制吐レジメン強化", "制吐薬全中止", "化学療法永久中止", "G-CSF投与"],
+            0,
+            "【正解】予期嘔吐（anticipatory nausea）：条件付き反射。オランザピン追加、制吐レジメン最適化、心理教育、リラクゼーション、必要時ベンゾジアゼピン（ロラゼパム等）。前クール制吐不十分の修正も重要。\n\n【誤答】制吐中止は悪化。永久中止は過剰。G-CSF無関係。"),
+          q("55歳男性。化学療法中、血小板1.8万/μL、歯肉出血。次クール化学療法予定。対応として最も適切なのはどれか。",
+            ["血小板輸血（必要時）+ 化学療法延期/減量検討", "化学療法定刻実施", "G-CSF投与", "血小板5万/μL未満でも輸血禁忌"],
+            0,
+            "【正解】血小板<2万/μLまたは出血症状時：血小板輸血検討。化学療法は延期/減量。プロトコルにより<5-10万/μLで治療延期。\n\n【誤答】定刻実施は出血リスク。G-CSFは血小板に無効。輸血禁忌ではない。"),
+          q("70歳男性。進行前立腺癌、ゾレドロン酸4mg q4w投与中。抜歯予定。ONJ（顎骨壊死）予防として最も適切なのはどれか。",
+            ["抜歯前に歯科医コンサルト、可能なら骨修飾薬一時休止（リスクベネフィット判断）", "抜歯と同時にゾレドロン酸増量", "口腔ケア不要", "ONJリスクはゾレドロン酸ではない"],
+            0,
+            "【正解】ビスホスホネート/デノスマブ使用中の侵襲的歯科処置：歯科医コンサルト、抜歯前休止検討（デノスマブは休止後rebound fracture注意）、口腔衛生徹底。\n\n【誤答】増量はリスク増。口腔ケア必須。ビスホスホネートでもONJリスクあり。"),
+          q("65歳女性。進行乳癌、モルヒネ経皮パッチ25μg/h使用中。便秘3日間、腹痛なし。対応として最も適切なのはどれか。",
+            ["刺激性+浸透圧性緩下剤（センナ+マクロゴール等）予防投与", "モルヒネ即中止", "Enemaのみで経口緩下剤不要", "オピオイド使用時便秘予防不要"],
+            0,
+            "【正解】オピオイド誘発性便秘：予防的に緩下剤（センナ+マクロゴール/ラクツロース）をオピオイド開始時から処方。モルヒネは便秘副作用が強い。\n\n【誤答】即中止は疼痛悪化。Enemaのみは予防不十分。予防投与が標準。"),
+          q("58歳男性。FOLFOX投与後30分、冷飲で咽頭しびれ・喉の違和感。対応として最も適切なのはどれか。",
+            ["オキサリプラチン投与前後3-5日間の冷刺激回避を患者教育", "冷水浴を推奨", "G-CSF投与", "オキサリプラチン永久中止（Grade1のみ）"],
+            0,
+            "【正解】オキサリプラチン冷感過敏（acute pharyngo-laryngeal dysesthesia）：投与前後3-5日間、冷たい飲食物・接触を避ける。通常は一過性。\n\n【誤答】冷水浴は症状悪化。G-CSF無関係。Grade1のみで永久中止は過剰。")
+        ], [
+          q("72歳女性。進行乳癌骨転移、デノスマブ120mg q4w使用中2年。治療効果で骨転移消失、デノスマブ中止を検討。注意点として正しいのはどれか。",
+            ["中止後rebound（反跳性）骨転移・高Ca血症リスク→段階的休止またはビスホスホネートへ切替検討", "中止後リスクなし即中止可", "デノスマブは中止不可", "中止後G-CSF必須"],
+            0,
+            "【正解】デノスマブ長期使用後の急中止：rebound bone turnover増加→新規骨転移・高Ca血症リスク。段階的休止、ビスホスホネートへの切替、または低用量継続を検討。\n\n【誤答】即中止はreboundリスク。永久継続/中止不可は過剰。G-CSF無関係。"),
+          q("60歳男性。がん疼痛でフェンタニル経皮75μg/h、NRS 6/10。オピオイドローテーションでヒドロモルフォンに換算する際、等価換算後の開始方針として正しいのはどれか。",
+            ["等価用量の25-50%減量で開始し漸増", "等価用量100%で開始", "10%に減量", "ローテーション不可"],
+            0,
+            "【正解】オピオイドローテーション原則：等価換算表で計算後、25-50%減量して開始（不完全クロス耐性）。効果不十分なら漸増、副作用あれば減量。\n\n【誤答】100%開始は過量リスク。10%は過小。ローテーションは標準。"),
+          q("55歳女性。がん随伴 neuropathic pain（化学療法後神経障害性疼痛）。Adjuvant analgesicとして第一選択に近いのはどれか。",
+            ["プレガバリンまたはガバペンチン", "NSAIDs単独", "アセトアミノフェン単独", "G-CSF"],
+            0,
+            "【正解】神経障害性疼痛：プレガバリン/ガバペンチン、デュロキセチン、アミトリプチリン等のadjuvant analgesic。オピオイドと併用可。\n\n【誤答】NSAIDs/アセトアミノフェン単独は神経障害性疼痛に効果限定的。G-CSF無関係。"),
+          q("68歳男性。FN発症、MASCC score≧21（低リスク）。アウトパatient managementの条件として正しいのはどれか。",
+            ["MASCC≧21、合併症なし、経口摂取可能、近隣医療機関アクセス可等", "MASCC≧21なら全例外来可（無条件）", "MASCC<21でも全例外来可", "MASCCはFN管理に無関係"],
+            0,
+            "【正解】MASCC score≧21は低リスクFN。ただし合併症（脱水、低血圧等）、経口摂取不可、遠隔地居住等では入院。≦20は入院推奨。\n\n【誤答】無条件外来は誤り。MASCC<21は通常入院。MASCCはFNリスク層別化に使用。"),
+          q("FN発症時の経験的抗菌薬治療として最も適切な初回選択はどれか（高リスク・入院例）。",
+            ["カルバペネム単独、または抗仮単胞菌活性を有するβラクタム±アミノグリコシド", "経口セファレキシンのみ", "抗真菌薬単独", "抗菌薬は培養結果まで保留"],
+            0,
+            "【正解】高リスクFN：至急IV広域抗菌薬。カルバペネム、またはセフェピム/ピペラシリン-タゾバクタム±アミノグリコシド等。48-72時間後De-escalation。\n\n【誤答】経口セファロスポリン単独は不十分。抗真菌単独は非標準。抗菌薬開始遅延は生命危険。"),
+          q("58歳女性。進行肺癌、化学療法関連貧血。ESA使用前に必須の評価はどれか。",
+            ["血清フェリチン・TSAT（鉄欠乏評価）", "LVEF", "G6PD", "甲状腺機能のみ"],
+            0,
+            "【正解】ESA使用前：鉄欠乏評価（フェリチン、TSAT）。機能的鉄欠乏（フェリチン正常でもTSAT低値）ではIV鉄補充後ESA投与。ESA単独では効果不十分な場合あり。\n\n【誤答】LVEF/G6PD/甲状腺はESA前必須ではない。"),
+          q("低エメトジェニック化学療法（例：パクリタキセル週1低用量単独）のCINV予防として推奨されるのはどれか。",
+            ["デキサメタゾン単独または5-HT3拮抗薬単独（レジメン依存）", "NK1+5-HT3+デキサメタゾン+オランザピン4剤必須", "制吐薬不要", "G-CSF"],
+            0,
+            "【正解】低エメトジェニック（LEC）：デキサメタゾン単独、5-HT3単独、またはプロクロルペラジン等（レジメン・患者因子依存）。4剤併用は過剰。\n\n【誤答】4剤併用はHEC用。LECでも制吐予防推奨。G-CSF無関係。"),
+          q("62歳男性。カペシタビン800mg/m² bid使用中。手足症候群Grade 2（日常生活に支障）。対応として最も適切なのはどれか。",
+            ["用量25-30%減量 + 保湿・手套着用", "用量増量", "G-CSF投与", "Grade 2でも即永久中止"],
+            0,
+            "【正解】カペシタビン手足症候群：Grade 1→継続+局部ケア、Grade 2→25-30%減量+ケア、Grade 3→中止まで減量/休薬。保湿、手套、ヒールパッド。\n\n【誤答】増量は悪化。G-CSF無関係。Grade 2で永久中止は過剰。"),
+          q("55歳女性。パクリタキセル投与開始30分後、呼吸困難、蕁麻疹、血圧低下（infusion reaction）。対応として最も適切なのはどれか。",
+            ["投与中断、抗ヒスタミン薬+ステロイド、改善後投与速度漸減またはデスメチルパクリタキセル切替検討", "投与速度増加", "G-CSF", "次回前投薬なし"],
+            0,
+            "【正解】パクリタキセルHSR：投与中断、抗ヒスタミン+ステロイド、O2。再投与時は前投薬強化+速度漸減、またはデスメチルパクリタキセル（HSR率低）切替。\n\n【誤答】速度増加は危険。G-CSF無関係。前投薬（H1+H2+デキサメタゾン）は必須。"),
+          q("48歳男性。進行胃癌、ペムブロリズマブ+化学療法。Grade 2皮膚炎（体表30%未満）。対応として最も適切なのはどれか。",
+            ["ペムブロリズマブ継続可、トピカルステロイド+必要時経口ステロイド", "ペムブロリズマブ永久中止", "即座にインフリキシマブ", "G-CSF投与"],
+            0,
+            "【正解】Grade 2 irAE dermatitis：トピカル/経口ステロイド、ICIは多く継続可。Grade 3-4（全層皮膚炎、SJS/TEN）ではICI中止+高用量ステロイド+入院。\n\n【誤答】Grade 2のみで永久中止は通常不要。インフリキシマブは主にcolitis用。G-CSF無関係。"),
+          q("66歳女性。多発骨転移、SRE（病理性骨折）既往なし。骨修飾薬開始のタイミングとして正しいのはどれか。",
+            ["骨転移診断時に早期開始（SRE予防）", "SRE発生後のみ", "終末期のみ", "化学療法終了後のみ"],
+            0,
+            "【正解】骨転移診断時にデノスマブ/ビスホスホネート早期開始でSRE（骨折、放射線、脊髄圧迫、高Ca血症）予防。試験でOS延長は限定的だがSRE予防効果確立。\n\n【誤答】SRE発生後のみは予防機会逸失。終末期/化学療法後のみは遅すぎ。"),
+          q("59歳男性。進行膵癌、NRS 9/10、モルヒネ経口60mg/日で効果不十分、副作用軽度。追加対応として最も適切なのはどれか。",
+            ["モルヒネ増量またはオピオイドローテーション、必要時adjuvant追加", "モルヒネ即中止", "非オピオイドのみ", "疼痛は我慢"],
+            0,
+            "【正解】オピオイド効果不十分：①同一オピオイド増量 ②ローテーション ③adjuvant（ガバペンチン、デュロキセチン等）④神経ブロック/放射線。副作用なければ増量は妥当。\n\n【誤答】即中止は疼痛悪化。非オピオイドのみではStep3不十分。"),
+          q("70歳男性。CVC留置中、挿入部発赤・膿、38.2℃発熱。対応として最も適切なのはどれか。",
+            ["血培+カテーテル抜去（または交換）+ 広域抗菌薬", "ドレッシング交換のみ", "経口抗菌薬のみでカテーテル維持必須", "発熱はカテーテルと無関係"],
+            0,
+            "【正解】CLABSI（カテーテル関連血流感染）疑い：血培（カテーテル+末梢）、カテーテル抜去/交換、広域抗菌薬。Gram陽性（S.aureus、CoNS）が多い。\n\n【誤答】ドレッシングのみ不十分。カテーテル維持必須は誤り。発熱+挿入部所見はCLABSI疑い。"),
+          q("55歳女性。進行乳癌、化学療法+緩和ケアの統合について正しいのはどれか。",
+            ["診断時から緩和ケアを化学療法と並行提供（early palliative care）", "緩和ケアは終末期のみ", "緩和ケア開始=化学療法中止", "緩和ケアは延命拒否"],
+            0,
+            "【正解】ASCO等：進行がんでは診断早期から緩和ケアを化学療法・抗がん治療と並行（Temel NEJM 2010等）。QOL・症状コントロール・生存期間延長の報告も。\n\n【誤答】終末期のみは旧来概念。並行が現行標準。延命拒否ではない。"),
+          q("60歳男性。化学療法中のがん関連疲労（CRF）。エビデンスに基づく管理として最も適切なのはどれか。",
+            ["適度な有酸素運動 + 心理社会的支援 + 可逆的原因（貧血、甲状腺等）評価", "完全 bed rest", "ステロイドルーチン投与", "対応不要"],
+            0,
+            "【正解】CRF管理：①可逆的原因評価（貧血、電解質、甲状腺、うつ）②適度な運動（エビデンスあり）③心理社会的支援④必要時メチルフェニデート等（限定的）。\n\n【誤答】完全安静は悪化。ステロイドルーチンは非推奨。対応不要は不適。"),
+          q("52歳女性。AC療法で前クール遅発性CINV予防にアプリピタント+オンダンセトロン+デキサメタゾン使用。次クールからオランザピン10mg追加を検討する根拠として正しいのはどれか。",
+            ["ASCO/MASCC 2023：HEC/MECでオランザピン追加が遅発性CINV予防に有効", "オランザピンはG-CSF作用", "オランザピンは骨吸収抑制", "オランザピンはNK1拮抗薬"],
+            0,
+            "【正解】ASCO/MASCC 2023更新：HEC/MECでNK1+5-HT3+デキサメタゾン+オランザピン4剤が標準。オランザピンはD2/5-HT2/5-HT3/H1/M1等多受容体拮抗。\n\n【誤答】G-CSF/骨吸収/NK1作用は誤り。"),
+          q("FN定義について、好中球1000/μL未満で24-48時間以内に500/μL未満への減少が予測される場合の扱いとして正しいのはどれか。",
+            ["FNリスクとして同様に管理（定義に含む）", "FNではない", "G-CSF禁忌", "抗菌薬不要"],
+            0,
+            "【正解】FN定義：ANC<500/μL+発熱、またはANC<1000/μLで48時間以内に<500/μL予測+発熱。いずれもFNとして広域抗菌薬等の管理対象。\n\n【誤答】予測例もFN。G-CSF/抗菌薬は状況に応じ必要。"),
+          q("58歳男性。進行リンパ腫、化学療法開始前。TLS中リスク（LDH正常、腫瘍径5cm、WBC正常）。予防として最も適切なのはどれか。",
+            ["水分補給 + 電解質モニタリング（中リスク：アロプリノール検討）", "ラスブリカーゼ必須", "水分制限", "化学療法開始不可"],
+            0,
+            "【正解】TLSリスク層別：高リスク→ラスブリカーゼ+大量輸液。中リスク→輸液+アロプリノール+モニタリング。低リスク→輸液+モニタリング。\n\n【誤答】中リスクでラスブリカーゼ必須は過剰。水分制限は禁忌。適切予防後に化学療法開始。"),
+          q("64歳女性。進行乳癌、CTCAでESA使用中。目標Hbと投与中止基準として正しいのはどれか。",
+            ["目標Hb≦12g/dL、Hb≧12g/dLで休止/減量", "目標Hb 13-14g/dL", "Hb 8g/dLまで増量継続", "ESAはHbに関係なく継続"],
+            0,
+            "【正解】ESA：目標Hb≦12g/dL（過剰造血で血栓症・生存率低下リスク）。Hb≧12g/dLで休止/減量。4-6週で効果不十分なら中止検討。\n\n【誤答】13-14g/dL目標は禁忌に近い。8g/dLまで盲目増量は不適。"),
+          q("57歳男性。進行NSCLC、ペムブロリズマブ。Grade 1下痢（1日4-6回）。対応として最も適切なのはどれか。",
+            ["ペムブロリズマブ継続、経口水分補給、ロペラミド、症状モニタリング", "ペムブロリズマブ永久中止", "即座にステロイド1-2mg/kg", "インフリキシマブ投与"],
+            0,
+            "【正解】Grade 1 irAE colitis/diarrhea：ICI継続、対症（ロペラミド、水分）、モニタリング。Grade 2以上でステロイド。Grade 3-4でインフリキシマブ検討。\n\n【誤答】Grade 1で永久中止/高用量ステロイド/インフリキシマブは過剰。")
+        ])
+      }
+    };
+  </script>
+  <script>
+    // ── 状態 ──────────────────────────────────────────────
+    let currentCategory = null;   // カテゴリID
+    let questions        = [];    // 現在のセットの問題配列
+    let currentIndex     = 0;
+    let score            = 0;
+    let answered         = false;
+    let isReviewMode     = false; // 復習モード中か
+    let reviewSourceCat  = null;  // 復習元カテゴリID
+
+    // ── localStorage キー ─────────────────────────────────
+    // wrongMap: { "gastric": Set<number>, ... }  ← 問題インデックスを保存
+    function loadWrongMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("wrongMap") || "{}");
+        const map = {};
+        Object.keys(raw).forEach(k => { map[k] = new Set(raw[k]); });
+        return map;
+      } catch { return {}; }
+    }
+    function saveWrongMap(map) {
+      const raw = {};
+      Object.keys(map).forEach(k => { raw[k] = [...map[k]]; });
+      localStorage.setItem("wrongMap", JSON.stringify(raw));
+    }
+    let wrongMap = loadWrongMap();
+
+    function getWrong(catId) { return wrongMap[catId] || new Set(); }
+    function addWrong(catId, idx) {
+      if (!wrongMap[catId]) wrongMap[catId] = new Set();
+      wrongMap[catId].add(idx);
+      saveWrongMap(wrongMap);
+    }
+    function removeWrong(catId, idx) {
+      if (wrongMap[catId]) { wrongMap[catId].delete(idx); saveWrongMap(wrongMap); }
+    }
+    function clearWrong(catId) {
+      delete wrongMap[catId];
+      saveWrongMap(wrongMap);
+    }
+
+    // ── 要素参照 ──────────────────────────────────────────
+    const categoryScreen = document.getElementById("categoryScreen");
+    const reviewScreen   = document.getElementById("reviewScreen");
+    const quizScreen     = document.getElementById("quizScreen");
+    const finishScreen   = document.getElementById("finishScreen");
+    const categoryGrid   = document.getElementById("categoryGrid");
+    const headerSub      = document.getElementById("headerSub");
+    const labels         = ["A", "B", "C", "D"];
+
+    // ── カテゴリ一覧 ──────────────────────────────────────
+    function renderCategories() {
+      categoryGrid.innerHTML = "";
+      Object.entries(CATEGORIES).forEach(([id, cat]) => {
+        const wrongCount = getWrong(id).size;
+        const card = document.createElement("div");
+        card.className = "category-card";
+        card.style.setProperty("--cat-color", cat.color);
+        card.innerHTML = `
+          <div class="category-icon">${cat.icon}</div>
+          <div class="category-name">${cat.name}</div>
+          <div class="category-count">${cat.questions.length}問</div>
+          ${wrongCount > 0
+            ? `<div class="wrong-badge" data-cat="${id}">⚠ 間違え ${wrongCount}問</div>`
+            : ""}`;
+        // カード本体クリック → 通常クイズ
+        card.addEventListener("click", e => {
+          if (e.target.closest(".wrong-badge")) return;
+          startQuiz(id);
+        });
+        // バッジクリック → 復習画面
+        const badge = card.querySelector(".wrong-badge");
+        if (badge) badge.addEventListener("click", e => { e.stopPropagation(); openReviewScreen(id); });
+        categoryGrid.appendChild(card);
+      });
+    }
+
+    // ── 復習画面 ──────────────────────────────────────────
+    function openReviewScreen(catId) {
+      reviewSourceCat = catId;
+      const cat = CATEGORIES[catId];
+      const wrong = getWrong(catId);
+
+      document.getElementById("reviewTitle").textContent =
+        `${cat.icon} ${cat.name} — 間違えた問題 (${wrong.size}問)`;
+
+      const list = document.getElementById("reviewList");
+      list.innerHTML = "";
+      [...wrong].sort((a,b) => a-b).forEach(idx => {
+        const q = cat.questions[idx];
+        if (!q) return;
+        const item = document.createElement("div");
+        item.className = "review-item selected";
+        item.dataset.idx = idx;
+        item.innerHTML = `
+          <input type="checkbox" checked data-idx="${idx}">
+          <span class="review-item-num">問${idx+1}</span>
+          <span class="review-item-text">${q.text.slice(0, 60)}${q.text.length > 60 ? "…" : ""}</span>`;
+        item.addEventListener("click", e => {
+          if (e.target.tagName === "INPUT") return;
+          const cb = item.querySelector("input");
+          cb.checked = !cb.checked;
+          item.classList.toggle("selected", cb.checked);
+          updateStartBtn();
+        });
+        item.querySelector("input").addEventListener("change", () => {
+          item.classList.toggle("selected", item.querySelector("input").checked);
+          updateStartBtn();
+        });
+        list.appendChild(item);
+      });
+
+      updateStartBtn();
+      categoryScreen.classList.add("hidden");
+      reviewScreen.classList.remove("hidden");
+      headerSub.textContent = cat.name + " — 復習";
+    }
+
+    function updateStartBtn() {
+      const checked = document.querySelectorAll("#reviewList input:checked").length;
+      const btn = document.getElementById("btnStartReview");
+      btn.disabled = checked === 0;
+      btn.textContent = checked > 0 ? `選択した ${checked} 問を復習する →` : "問題を選択してください";
+    }
+
+    document.getElementById("btnSelectAll").addEventListener("click", () => {
+      document.querySelectorAll("#reviewList .review-item").forEach(item => {
+        item.querySelector("input").checked = true;
+        item.classList.add("selected");
+      });
+      updateStartBtn();
+    });
+    document.getElementById("btnDeselectAll").addEventListener("click", () => {
+      document.querySelectorAll("#reviewList .review-item").forEach(item => {
+        item.querySelector("input").checked = false;
+        item.classList.remove("selected");
+      });
+      updateStartBtn();
+    });
+    document.getElementById("btnClearWrong").addEventListener("click", () => {
+      if (!confirm("この記録をすべてクリアしますか？")) return;
+      clearWrong(reviewSourceCat);
+      reviewScreen.classList.add("hidden");
+      categoryScreen.classList.remove("hidden");
+      headerSub.textContent = "カテゴリを選択してください（各50問）";
+      renderCategories();
+    });
+    document.getElementById("btnStartReview").addEventListener("click", () => {
+      const selectedIdxs = [...document.querySelectorAll("#reviewList input:checked")]
+        .map(cb => parseInt(cb.dataset.idx));
+      if (selectedIdxs.length === 0) return;
+      startReviewQuiz(reviewSourceCat, selectedIdxs);
+    });
+    document.getElementById("btnReviewBack").addEventListener("click", () => {
+      reviewScreen.classList.add("hidden");
+      categoryScreen.classList.remove("hidden");
+      headerSub.textContent = "カテゴリを選択してください（各50問）";
+    });
+
+    // ── 復習クイズ開始 ────────────────────────────────────
+    function startReviewQuiz(catId, idxs) {
+      isReviewMode = true;
+      reviewSourceCat = catId;
+      currentCategory = catId;
+      // idxs を元に問題を組み立て（元インデックスも保持）
+      questions = idxs.map(i => ({ ...CATEGORIES[catId].questions[i], _origIdx: i }));
+      currentIndex = 0; score = 0;
+      document.documentElement.style.setProperty("--cat-color", CATEGORIES[catId].color);
+      headerSub.textContent = CATEGORIES[catId].name + " — 復習モード";
+      reviewScreen.classList.add("hidden");
+      finishScreen.classList.remove("show");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    // ── 通常クイズ開始 ────────────────────────────────────
+    function startQuiz(catId) {
+      isReviewMode = false;
+      currentCategory = catId;
+      questions = CATEGORIES[catId].questions.map((q, i) => ({ ...q, _origIdx: i }));
+      currentIndex = 0; score = 0;
+      document.documentElement.style.setProperty("--cat-color", CATEGORIES[catId].color);
+      headerSub.textContent = CATEGORIES[catId].name + " — 4択問題";
+      categoryScreen.classList.add("hidden");
+      finishScreen.classList.remove("show");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function goHome() {
+      isReviewMode = false;
+      currentCategory = null;
+      categoryScreen.classList.remove("hidden");
+      quizScreen.classList.add("hidden");
+      reviewScreen.classList.add("hidden");
+      finishScreen.classList.remove("show");
+      headerSub.textContent = "カテゴリを選択してください（各50問）";
+      renderCategories();
+    }
+
+    // ── プログレス ────────────────────────────────────────
+    function updateProgress() {
+      document.getElementById("progressFill").style.width =
+        (currentIndex / questions.length * 100) + "%";
+      const modeLabel = isReviewMode
+        ? `<span class="review-mode-label">復習</span>`
+        : "";
+      document.getElementById("progressText").innerHTML =
+        `問題 ${currentIndex + 1} / ${questions.length}${modeLabel}`;
+    }
+
+    // ── 問題描画 ──────────────────────────────────────────
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      const catName = CATEGORIES[currentCategory].name;
+      document.getElementById("questionNumber").textContent =
+        `${catName} 問題 ${q._origIdx + 1}`;
+      document.getElementById("questionText").textContent = q.text;
+      const choicesEl = document.getElementById("choices");
+      choicesEl.innerHTML = "";
+      q.choices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.innerHTML = `<span class="choice-label">${labels[i]}</span><span>${choice}</span>`;
+        btn.addEventListener("click", () => selectAnswer(i));
+        choicesEl.appendChild(btn);
+      });
+      document.getElementById("result").className = "result";
+      document.getElementById("explanation").classList.remove("show");
+      document.getElementById("btnNext").classList.remove("show");
+      updateProgress();
+    }
+
+    // ── 回答処理（間違え記録もここで） ────────────────────
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentIndex];
+      const buttons = document.querySelectorAll(".choice");
+      const isCorrect = index === q.answer;
+
+      if (isCorrect) {
+        score++;
+        // 正解したら間違えリストから除去
+        removeWrong(currentCategory, q._origIdx);
+      } else {
+        // 不正解なら記録
+        addWrong(currentCategory, q._origIdx);
+      }
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.classList.add("correct");
+        else if (i === index) btn.classList.add("incorrect");
+      });
+
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = isCorrect ? "正解！" : "不正解";
+      resultEl.className = "result show " + (isCorrect ? "correct" : "incorrect");
+      document.getElementById("explanationText").textContent = q.explanation;
+      document.getElementById("explanation").classList.add("show");
+      const btnNext = document.getElementById("btnNext");
+      btnNext.classList.add("show");
+      btnNext.textContent = currentIndex === questions.length - 1
+        ? "結果を見る →" : "次の問題 →";
+    }
+
+    // ── 結果画面 ──────────────────────────────────────────
+    function showFinish() {
+      quizScreen.classList.add("hidden");
+      finishScreen.classList.add("show");
+      document.getElementById("progressFill").style.width = "100%";
+      const wrongCount = getWrong(currentCategory).size;
+      document.getElementById("finishCategory").textContent =
+        CATEGORIES[currentCategory].name +
+        (isReviewMode ? " — 復習完了" : " — 全問回答しました");
+      document.getElementById("finalScore").textContent =
+        `${score} / ${questions.length} 問正解`;
+
+      const reviewBtn = document.getElementById("btnReviewWrong");
+      if (wrongCount > 0) {
+        reviewBtn.disabled = false;
+        reviewBtn.textContent = `⚠ 間違え ${wrongCount} 問を復習`;
+      } else {
+        reviewBtn.disabled = true;
+        reviewBtn.textContent = "間違えた問題なし ✓";
+      }
+    }
+
+    // ── イベント ──────────────────────────────────────────
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+      else showFinish();
+    });
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      if (isReviewMode) startReviewQuiz(reviewSourceCat,
+        [...getWrong(reviewSourceCat)].sort((a,b) => a-b));
+      else startQuiz(currentCategory);
+    });
+    document.getElementById("btnReviewWrong").addEventListener("click", () => {
+      finishScreen.classList.remove("show");
+      openReviewScreen(currentCategory);
+    });
+    document.getElementById("btnHome").addEventListener("click", goHome);
+    document.getElementById("btnBack").addEventListener("click", goHome);
+
+    renderCategories();
+  </script>
+</body>
+</html>
